@@ -14,7 +14,7 @@ function icon(p, size, color) {
   if (!p?.icon) return null;
   return p.tint ? svg(p.icon).size(size).flex_none().text_color(color) : image(p.icon).w(size).h(size).flex_none();
 }
-const WORDS = { working: "working", blocked: "needs you", done: "finished", idle: "idle" };
+const WORDS = { working: "working", blocked: "需要你", done: "finished", idle: "idle" };
 
 export default class Peek extends View {
   init(_props, cx) {
@@ -90,7 +90,7 @@ export default class Peek extends View {
       .child(div().flex_1())
       .when(home || Boolean(space), (el) =>
         el.child(
-          this.button(t, "keep", home ? "↗ go to" : "↗ keep", () => {
+          this.button(t, "keep", home ? "↗ 前往" : "↗ keep", () => {
             if (space && !space.active) run("space.select", { id: space.id });
             run(home ? "pane.focus" : "terminal.keep", { terminal });
             closeOverlay(overlay);

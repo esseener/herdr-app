@@ -160,7 +160,7 @@ export default class Solitaire {
     }
     body.child(h_flex().mt(u(12)).gap(u(8)).justify_end().child(button(u, "sol-ok", "OK", () => {
       setShared("win98.sol.draw", this.draw); setShared("win98.sol.scoring", this.scoring); setShared("win98.sol.deck", this.deck); closeOverlay(p.overlay);
-    }, { w: 75, h: 23, default: true })).child(button(u, "sol-cancel", "Cancel", () => closeOverlay(p.overlay), { w: 75, h: 23 })));
+    }, { w: 75, h: 23, default: true })).child(button(u, "sol-cancel", "取消", () => closeOverlay(p.overlay), { w: 75, h: 23 })));
     return root(u, win(u, { id: "sol-dialog", title: kind === "options" ? "Options" : "Select Card Back", body, controls: [["close", () => closeOverlay(p.overlay)]], w: 336 }));
   }
   render(cx) {
@@ -223,6 +223,6 @@ export default class Solitaire {
     if (this.drag && this.press) this.cards(this.press.loc).forEach((c, i) => table.child(this.card(u, c).absolute().left(u(this.drag.x)).top(u(this.drag.y + i * 18))));
     for (const f of this.trails) table.child(this.card(u, f.c).absolute().left(u(f.x)).top(u(f.y)));
     const status = own(h_flex().h(u(19)).gap(u(2)).child(well(u, div().child(this.won ? "You won!" : "")).flex_1()).child(well(u, div().child(`Score: ${this.scoring ? this.g.score : 0}`)).w(u(95))).child(well(u, div().child(`Time: ${this.seconds}`)).w(u(95))));
-    return root(u, win(u, { id: "sol", title: "Solitaire", icon: icon(u, "sol", 16), controls: [["min", () => setApp("sol", "min"), "Minimize"], ["close", () => setApp("sol", null), "Close"]], menu, body: table, status, w: 602 }));
+    return root(u, win(u, { id: "sol", title: "Solitaire", icon: icon(u, "sol", 16), controls: [["min", () => setApp("sol", "min"), "Minimize"], ["close", () => setApp("sol", null), "关闭"]], menu, body: table, status, w: 602 }));
   }
 }

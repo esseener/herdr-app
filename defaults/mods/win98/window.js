@@ -45,7 +45,7 @@ export default class PaneWindow {
       controls: [
         ["min", () => run("tab.settle", { id: p?.tab }), "Minimize"],
         [zoomed ? "restore" : "max", () => run("pane.zoom", { pane: id }), zoomed ? "Restore" : "Maximize"],
-        ["close", () => run("pane.close", { pane: id }), "Close"],
+        ["close", () => run("pane.close", { pane: id }), "关闭"],
       ],
       onClick: () => run("pane.focus", { pane: id }),
       onDouble: () => run("pane.zoom", { pane: id }),

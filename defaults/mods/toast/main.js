@@ -43,7 +43,7 @@ export default class Toast extends View {
             .child(div().id("toast-login-copy").flex_none().px(6).py(3).rounded(4).bg(t.raised)
               .text_size(12).text_color(t.foreground).cursor_pointer().hover(s => s.bg(t.hover))
               .on_click((_e, cx) => { cx.stop_propagation(); cx.write_to_clipboard(command); this.copied = true; cx.notify(); })
-              .child(this.copied ? "Copied" : "Copy")))),
+              .child(this.copied ? "已复制" : "复制")))),
       );
   }
 }

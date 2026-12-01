@@ -96,14 +96,14 @@ export class SidebarMenu {
     }
     return [
       ...[...next].map(([name, space]) => ({
-        label: name ?? "This computer", icon: name ? "server" : "monitor", checked: name === active,
+        label: name ?? "本机", icon: name ? "server" : "monitor", checked: name === active,
         action: () => {
           close();
           if (space) run("space.select", { id: space.id });
           else run("space.new", { machine: name ?? "" });
         },
       })),
-      { label: "Add machine", icon: "plus", action: () => { close(); run("mod.open", { name: "machine-add" }); } },
+      { label: "添加机器", icon: "plus", action: () => { close(); run("mod.open", { name: "machine-add" }); } },
       { label: "Manage machines", icon: "settings", action: () => { close(); run("app.settings", { section: "machines" }); } },
     ];
   }
@@ -122,11 +122,11 @@ export class SidebarMenu {
         props: { space: id, action } });
     } });
     return [
-      command("Rename", "square-pen", "space.rename"),
-      ...(this.git ? [worktree("New worktree", "new"), worktree("Open worktree", "open")] : []),
-      ...(this.git === "linked" ? [worktree("Remove worktree", "remove")] : []),
+      command("重命名", "square-pen", "space.rename"),
+      ...(this.git ? [worktree("新建工作树", "new"), worktree("打开工作树", "open")] : []),
+      ...(this.git === "linked" ? [worktree("删除工作树", "remove")] : []),
       { label: "Color", icon: "circle-check", action: () => { this.colors = !this.colors; this.colorAt = -1; } },
-      { ...command("Close", "x", "space.close"), separated: true },
+      { ...command("关闭", "x", "space.close"), separated: true },
     ];
   }
 

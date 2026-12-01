@@ -4413,7 +4413,7 @@ impl AppWindow {
             Request::Run { name, args } => self.run(&name, args, window, cx),
             Request::OpenOverlay { id, spec } => self.open_overlay(id, spec, window, cx),
             Request::CloseOverlay { id } => self.close_overlay(&id, window, cx),
-            Request::SetWindowTitle(title) => window.set_window_title(title.as_deref().unwrap_or("Herdr")),
+            Request::SetWindowTitle(title) => window.set_window_title(title.as_deref().unwrap_or("viiv")),
             Request::SetBadge(text) => crate::badge::set(text.as_deref()),
             Request::Refresh => self.refresh_mods(cx),
             Request::Control { cmd, reply } => {
@@ -5108,8 +5108,8 @@ impl AppWindow {
                     None => {
                         let hint = crate::keys::listing().into_iter().find(|(section, _, action)| section == "global" && action == "space.new")
                             .map_or_else(
-                                || "A space keeps a folder, its terminals, and its agents together.".into(),
-                                |(_, key, _)| format!("Press {} to create a space.", crate::keys::shortcut_label(&key)),
+                                || "一个空间把文件夹、终端和 agent 放在一起。".into(),
+                                |(_, key, _)| format!("按 {} 新建空间。", crate::keys::shortcut_label(&key)),
                             );
                         let surface = c("surface");
                         let opacity = settings::get().terminal_opacity;
@@ -5120,7 +5120,7 @@ impl AppWindow {
                                 .p(settings::z(12.0)).text_center().whitespace_normal()
                                 .when(opacity < 1.0, |d| d.bg(surface).rounded(radius))
                                 .child(div().text_size(settings::z(16.0)).font_weight(FontWeight::SEMIBOLD)
-                                    .text_color(c("foreground")).child("No space open"))
+                                    .text_color(c("foreground")).child("还没有打开的空间"))
                                 .child(div().w_full().text_size(settings::z(13.0)).text_color(c("muted")).child(hint)))
                             .into_any_element()
                     }

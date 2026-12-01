@@ -57,7 +57,7 @@ export default class Clippy {
     } else if (this.tip !== null) {
       balloon = this.balloon(u, TIPS[this.tip % TIPS.length], [
         ["Next tip", () => (this.tip = (this.tip + 1) % TIPS.length)],
-        ["Close", () => (this.tip = null)],
+        ["关闭", () => (this.tip = null)],
         ["Hide me", () => setShared("win98.clippy", "off")],
       ]);
     }

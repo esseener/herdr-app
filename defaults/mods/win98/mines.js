@@ -193,7 +193,7 @@ export default class Mines {
     const body = own(v_flex().flex_none().p(u(5)).gap(u(6)).child(panel).child(board))
       .on_mouse_down_out((_e, cx) => { if (this.held >= 0) { this.held = -1; cx.notify(); } });
     return root(u, win(u, { id: "mines", title: "Mines", icon: icon(u, "mines", 16), w: this.cols * 16 + 22,
-      controls: [["min", () => setApp("mines", "min"), "Minimize"], ["close", () => { setApp("mines", null); this.reset(); }, "Close"]],
+      controls: [["min", () => setApp("mines", "min"), "Minimize"], ["close", () => { setApp("mines", null); this.reset(); }, "关闭"]],
       menu: this.menuBar(u), body,
     }));
   }

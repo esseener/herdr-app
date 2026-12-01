@@ -317,7 +317,7 @@ export default class Dialog {
 
   frame(u, title, body, o = {}) {
     const controls = o.help === false ? [] : [["help", () => {}, "Help"]];
-    controls.push(["close", () => this.close(), "Close"]);
+    controls.push(["close", () => this.close(), "关闭"]);
     return win(u, {
       id: "dlg",
       title,
@@ -341,7 +341,7 @@ export default class Dialog {
               .gap(u(10))
               .flex_wrap()
               .children([null, ...this.machines.map((m) => m.name)].map((m, i) =>
-                this.radio(u, `m${i}`, m ?? "This computer", this.machine === m, () => (this.machine = m)),
+                this.radio(u, `m${i}`, m ?? "本机", this.machine === m, () => (this.machine = m)),
               )),
           )
       : null;
@@ -356,7 +356,7 @@ export default class Dialog {
           .child(v_flex().flex_1().gap(u(8)).child(v_flex().children(lines(p.text))).child(this.input(u, this.text))),
       )
       .when(Boolean(chips), (el) => el.child(div().pl(u(44)).child(chips)))
-      .child(this.buttons(u, [this.btn(u, "ok", "OK", () => this.ok(), { default: true }), this.btn(u, "cancel", "Cancel", () => this.close())], "end"));
+      .child(this.buttons(u, [this.btn(u, "ok", "OK", () => this.ok(), { default: true }), this.btn(u, "cancel", "取消", () => this.close())], "end"));
   }
 
   renderConfirm(u) {
@@ -416,7 +416,7 @@ export default class Dialog {
       .child(
         this.buttons(u, [
           this.btn(u, "ok", "OK", () => this.ok(), { default: true }),
-          this.btn(u, "cancel", "Cancel", () => this.close()),
+          this.btn(u, "cancel", "取消", () => this.close()),
           this.btn(u, "browse", "&Browse...", null, { disabled: true }),
         ], "end"),
       );
@@ -442,7 +442,7 @@ export default class Dialog {
       .child(
         this.buttons(u, [
           this.btn(u, "ok", "OK", () => this.ok(), { default: true }),
-          this.btn(u, "cancel", "Cancel", () => this.close()),
+          this.btn(u, "cancel", "取消", () => this.close()),
           this.btn(u, "help", "&Help", () => run("app.help", {})),
         ]),
       );
@@ -536,13 +536,13 @@ export default class Dialog {
             this.close();
             openDialog("shutdown", {});
           }),
-          this.btn(u, "cancel", "Cancel", () => this.close()),
+          this.btn(u, "cancel", "取消", () => this.close()),
         ]),
       );
   }
 
   renderDisplay(u) {
-    const tabs = ["Background", "Effects", "Settings"];
+    const tabs = ["Background", "Effects", "设置"];
     const tabRow = h_flex()
       .items_end()
       .pl(u(4))
@@ -646,7 +646,7 @@ export default class Dialog {
       .child(
         this.buttons(u, [
           this.btn(u, "ok", "OK", () => this.close(), { default: true }),
-          this.btn(u, "cancel", "Cancel", () => this.close()),
+          this.btn(u, "cancel", "取消", () => this.close()),
           this.btn(u, "apply", "&Apply", null, { disabled: true }),
         ], "end"),
       );
@@ -705,7 +705,7 @@ export default class Dialog {
           .child(v_flex().gap(u(6)).items_center().child(clockFace(u, d)).child(field(u, div().w(u(90)).flex().justify_center().child(time)))),
       )
       .child(div().child(`Time zone: ${timeZone}`))
-      .child(this.buttons(u, [this.btn(u, "ok", "OK", () => this.close(), { default: true }), this.btn(u, "cancel", "Cancel", () => this.close())], "end"));
+      .child(this.buttons(u, [this.btn(u, "ok", "OK", () => this.close(), { default: true }), this.btn(u, "cancel", "取消", () => this.close())], "end"));
   }
 
   explorer(u, items, status) {
@@ -769,7 +769,7 @@ export default class Dialog {
   renderNetwork(u) {
     const items = [
       { label: "Entire Network", icon: "network", act: null },
-      { label: "This computer", icon: "computer", act: { dialog: { kind: "prompt", title: "New Space", text: "Type a name for the new space:", icon: "folder", command: { name: "space.new", args: { machine: "" } } } } },
+      { label: "本机", icon: "computer", act: { dialog: { kind: "prompt", title: "New Space", text: "Type a name for the new space:", icon: "folder", command: { name: "space.new", args: { machine: "" } } } } },
       ...this.machines.map((m) => ({
         label: m.name,
         icon: "computer",
