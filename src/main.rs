@@ -45,7 +45,7 @@ mod wsl;
 use gpui::*;
 
 const HELP: &str = "\
-herdr-app: the Herdr desktop app. With no arguments it opens the window.
+herdr-app: the viiv desktop app. With no arguments it opens the window.
 
 Usage:
   herdr-app                        open the window

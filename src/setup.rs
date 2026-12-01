@@ -83,14 +83,14 @@ pub fn open(need: Need, requests: async_channel::Receiver<Request>, cx: &mut App
     };
     let icon = Arc::new(Image::from_bytes(ImageFormat::Png, ICON.to_vec()));
     cx.open_window(options, |_, cx| cx.new(|_| Setup { need, state: State::Ready, requests: Some(requests), icon }))
-        .expect("cannot open the Herdr window");
+        .expect("cannot open the viiv window");
     cx.activate(true);
 }
 
 impl Setup {
     /// All discovery, version probes and connection handshakes run off the UI thread.
     fn start(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.run("Connecting to herdr-core…", || Ok(None), window, cx);
+        self.run("正在连接 herdr-core…", || Ok(None), window, cx);
     }
 
     /// Runs `work` and reconnects off the UI thread, then applies the result once.
@@ -123,18 +123,18 @@ impl Setup {
     }
 
     fn install(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.run("Installing herdr-core…", || crate::core_bin::install().map(Some), window, cx);
+        self.run("正在安装 herdr-core…", || crate::core_bin::install().map(Some), window, cx);
     }
 
     fn update(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.run("Updating herdr-core… your terminals keep running.", || crate::core_bin::update().map(|_| None), window, cx);
+        self.run("正在更新 herdr-core…终端不受影响。", || crate::core_bin::update().map(|_| None), window, cx);
     }
 
     fn choose(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if matches!(self.state, State::Busy(_)) { return; }
-        self.state = State::Busy("Choosing herdr-core…");
+        self.state = State::Busy("正在选择 herdr-core…");
         cx.notify();
-        let paths = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, multiple: false, prompt: Some("Use this herdr-core".into()) });
+        let paths = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, multiple: false, prompt: Some("使用这个 herdr-core".into()) });
         cx.spawn_in(window, async move |this, cx| {
             let paths = paths.await;
             let _ = this.update_in(cx, |this, window, cx| {
@@ -142,7 +142,7 @@ impl Setup {
                 cx.notify();
                 let Ok(Ok(Some(paths))) = paths else { return; };
                 let Some(bin) = paths.into_iter().next() else { return; };
-                this.run("Checking herdr-core…", move || choose_core(bin).map(Some), window, cx);
+                this.run("正在检查 herdr-core…", move || choose_core(bin).map(Some), window, cx);
             });
         })
         .detach();
@@ -154,13 +154,13 @@ impl Setup {
             settings::write_person(&person).map_err(|e| e.to_string())
         });
         if let Err(e) = result {
-            self.state = State::Failed(format!("Cannot save settings: {e}"));
+            self.state = State::Failed(format!("无法保存设置：{e}"));
             cx.notify();
             return;
         }
         crate::wsl::keep_awake(false);
         if !crate::update::relaunch() {
-            self.state = State::Failed("Cannot restart Herdr. Close and reopen it to continue without WSL.".into());
+            self.state = State::Failed("无法重启 viiv。请关闭后重新打开，以不使用 WSL 继续。".into());
             cx.notify();
             return;
         }
@@ -174,34 +174,34 @@ impl Setup {
         match &self.need {
             Need::Install => (
                 match wsl {
-                    Some(d) => format!("Herdr needs herdr-core in {d}"),
-                    None => "Herdr needs herdr-core".into(),
+                    Some(d) => format!("viiv 需要 {d} 里的 herdr-core"),
+                    None => "viiv 需要 herdr-core".into(),
                 },
                 match wsl {
-                    Some(d) => format!("herdr-core runs your terminals and agents, and keeps them alive when this window closes. Herdr couldn't find it in WSL ({d})."),
-                    None => "herdr-core runs your terminals and agents, and keeps them alive when this window closes. Herdr couldn't find it on this computer.".into(),
+                    Some(d) => format!("herdr-core 负责运行你的终端和 agent，窗口关闭后也让它们继续活着。viiv 在 WSL（{d}）里没找到它。"),
+                    None => "herdr-core 负责运行你的终端和 agent，窗口关闭后也让它们继续活着。viiv 在这台电脑上没找到它。".into(),
                 },
-                format!("Install it for me puts it in {place} (with hc), like its own installer: {installer}"),
+                format!("「帮我安装」会把它装到 {place}（连同 hc），和它自己的安装器一样：{installer}"),
             ),
             Need::Connect(error) => (
-                wsl.map_or_else(|| "Herdr can't connect to herdr-core".into(), |d| format!("Herdr can't reach WSL ({d}) or its herdr-core")),
+                wsl.map_or_else(|| "viiv 连接不上 herdr-core".into(), |d| format!("viiv 连不上 WSL（{d}）或里面的 herdr-core")),
                 error.clone(),
-                "Once you've resolved this, try again.".into(),
+                "解决后重试。".into(),
             ),
             Need::Fix(Mismatch::TooOld { have, need }) => (
-                "Herdr needs a newer herdr-core".into(),
-                format!("Yours is {have}; this Herdr needs {need} or newer. Updating keeps your terminals running."),
-                "Or update it yourself: hc update".into(),
+                "viiv 需要更新的 herdr-core".into(),
+                format!("你的是 {have}；这个 viiv 需要 {need} 或更新版本。更新不会打断正在跑的终端。"),
+                "或者自己更新：hc update".into(),
             ),
             Need::Fix(Mismatch::Missing(methods)) => (
-                "Herdr needs a newer herdr-core".into(),
-                format!("Your herdr-core can't do everything this Herdr needs ({}). Updating keeps your terminals running.", methods.join(", ")),
-                "Or update it yourself: hc update".into(),
+                "viiv 需要更新的 herdr-core".into(),
+                format!("你的 herdr-core 做不了这个 viiv 需要的全部事情（{}）。更新不会打断正在跑的终端。", methods.join(", ")),
+                "或者自己更新：hc update".into(),
             ),
             Need::Fix(Mismatch::Newer { generation }) => (
-                "This Herdr is older than your herdr-core".into(),
-                format!("Your herdr-core speaks a newer protocol (generation {generation}) than this Herdr understands. Update Herdr; your terminals keep running."),
-                format!("Update Herdr: {APP_INSTALL}"),
+                "这个 viiv 比你的 herdr-core 旧".into(),
+                format!("你的 herdr-core 说的是更新的协议（generation {generation}），这个 viiv 看不懂。请更新 viiv；终端不受影响。"),
+                format!("更新 viiv：{APP_INSTALL}"),
             ),
         }
     }
@@ -236,7 +236,7 @@ fn choose_core(bin: PathBuf) -> Result<PathBuf, String> {
     settings::load_person().and_then(|mut person| {
         person.core = Some(bin.to_string_lossy().into_owned());
         settings::write_person(&person).map_err(|e| e.to_string())
-    }).map_err(|e| format!("Cannot save settings: {e}"))?;
+    }).map_err(|e| format!("无法保存设置：{e}"))?;
     Ok(bin)
 }
 
@@ -265,24 +265,24 @@ impl Render for Setup {
             Need::Install => div()
                 .flex()
                 .gap(px(10.0))
-                .child(button("install", "Install it for me", true).when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.install(w, cx)))))
-                .child(button("choose", "I have it somewhere…", false).when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.choose(w, cx)))))
-                .when(wsl, |d| d.child(button("use-windows", "Continue without WSL", false).when(!busy, |d| d.on_click(cx.listener(|this, _, _, cx| this.use_windows(cx)))))),
+                .child(button("install", "帮我安装", true).when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.install(w, cx)))))
+                .child(button("choose", "我有现成的…", false).when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.choose(w, cx)))))
+                .when(wsl, |d| d.child(button("use-windows", "不用 WSL 继续", false).when(!busy, |d| d.on_click(cx.listener(|this, _, _, cx| this.use_windows(cx)))))),
             Need::Connect(_) => div()
                 .flex()
                 .gap(px(10.0))
-                .child(button("retry", "Retry", true).when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.start(w, cx)))))
-                .when(wsl, |d| d.child(button("use-windows", "Continue without WSL", false).when(!busy, |d| d.on_click(cx.listener(|this, _, _, cx| this.use_windows(cx)))))),
+                .child(button("retry", "重试", true).when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.start(w, cx)))))
+                .when(wsl, |d| d.child(button("use-windows", "不用 WSL 继续", false).when(!busy, |d| d.on_click(cx.listener(|this, _, _, cx| this.use_windows(cx)))))),
             Need::Fix(Mismatch::Newer { .. }) => div()
                 .flex()
                 .gap(px(10.0))
-                .child(button("quit", "Quit", false).on_click(cx.listener(|_, _, _, cx| cx.quit())))
-                .when(wsl, |d| d.child(button("use-windows", "Continue without WSL", false).on_click(cx.listener(|this, _, _, cx| this.use_windows(cx))))),
+                .child(button("quit", "退出", false).on_click(cx.listener(|_, _, _, cx| cx.quit())))
+                .when(wsl, |d| d.child(button("use-windows", "不用 WSL 继续", false).on_click(cx.listener(|this, _, _, cx| this.use_windows(cx))))),
             Need::Fix(_) => div()
                 .flex()
                 .gap(px(10.0))
-                .child(button("update", "Update herdr-core", true).when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.update(w, cx)))))
-                .when(wsl, |d| d.child(button("use-windows", "Continue without WSL", false).when(!busy, |d| d.on_click(cx.listener(|this, _, _, cx| this.use_windows(cx)))))),
+                .child(button("update", "更新 herdr-core", true).when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.update(w, cx)))))
+                .when(wsl, |d| d.child(button("use-windows", "不用 WSL 继续", false).when(!busy, |d| d.on_click(cx.listener(|this, _, _, cx| this.use_windows(cx)))))),
         };
         div()
             .size_full()
