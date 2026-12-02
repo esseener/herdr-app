@@ -49,6 +49,9 @@ export default class Settings extends View {
     // viiv: Agent 编排（规划者/执行者/评审者 + 模型）
     this.agentPicking = null;
     this.modelCache = {};
+    // 预加载真实模型清单（异步，失败会退回内置表）
+    this.loadModels("codex");
+    this.loadModels("omp");
     this.agentInputs = {};
     for (const role of ["planner", "executor", "reviewer"]) {
       const cfg = (settings().agents ?? {})[role] ?? {};
@@ -681,7 +684,7 @@ export default class Settings extends View {
   agentList(t, role, kind, cx) {
     const cur = (settings().agents ?? {})[role] ?? {};
     const prog = cur.program || "codex";
-    const opts = kind === "program" ? AGENT_PROGRAMS : (this.modelCache[prog] ?? []);
+    const opts = kind === "program" ? AGENT_PROGRAMS : (this.modelCache[prog] ?? AGENT_MODELS[prog] ?? []);
     if (kind === "model" && !this.modelCache[prog]) {
       this.loadModels(prog).then(() => cx.notify());
     }
@@ -689,6 +692,9 @@ export default class Settings extends View {
       this.saveAgent(role, kind, v, cx);
       this.agentPicking = null;
     this.modelCache = {};
+    // 预加载真实模型清单（异步，失败会退回内置表）
+    this.loadModels("codex");
+    this.loadModels("omp");
       cx.notify();
     };
     const item = (id, label) =>
@@ -707,6 +713,9 @@ export default class Settings extends View {
       .on_mouse_down_out((_e, cx) => {
         this.agentPicking = null;
     this.modelCache = {};
+    // 预加载真实模型清单（异步，失败会退回内置表）
+    this.loadModels("codex");
+    this.loadModels("omp");
         cx.notify();
       })
       .rounded(8)
