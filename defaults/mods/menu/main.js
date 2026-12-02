@@ -1,4 +1,4 @@
-// Context menus (Herdr's items). Opened as a popup with
+// Context menus (Orz=3's items). Opened as a popup with
 // props { tab: "pane" | "tab" | "space" | "global", target }.
 // ↑/↓ move, Enter runs, Esc closes. An item is [label, command, args];
 // a command "worktree" opens the worktree dialog instead.
@@ -47,7 +47,7 @@ function items(p, git) {
         ...(term
           ? [
               toProgram
-                ? ["使用 Herdr 右键菜单", "terminal.right_click", { terminal: term.address, to: "menu" }]
+                ? ["使用 Orz=3 右键菜单", "terminal.right_click", { terminal: term.address, to: "menu" }]
                 : ["右键交给终端程序", "terminal.right_click", { terminal: term.address, to: "program" }],
             ]
           : []),

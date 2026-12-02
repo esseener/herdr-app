@@ -152,7 +152,7 @@ fn launch_failure(record: &Value, output: &str) -> Option<String> {
     Some(if tail.is_empty() { format!("Exit code {code}") } else { format!("Exit code {code}\n{tail}") })
 }
 
-/// The shipped layouts (defaults/layouts): `main` is Herdr's window (spaces
+/// The shipped layouts (defaults/layouts): `main` is Orz=3's window (spaces
 /// sidebar, tab bar).
 const LAYOUTS: &[(&str, &str)] = &[
     ("main", include_str!("../defaults/layouts/main.json")),
@@ -171,7 +171,7 @@ fn shipped_layout(name: &str) -> &'static str {
     LAYOUTS.iter().find(|(n, _)| *n == name).unwrap_or(&LAYOUTS[0]).1
 }
 
-/// A layout as shipped (main for names Herdr doesn't ship).
+/// A layout as shipped (main for names Orz=3 doesn't ship).
 fn default_layout(name: &str) -> Node {
     serde_json::from_str(shipped_layout(name)).expect("defaults/layouts are valid")
 }
@@ -522,7 +522,7 @@ pub struct AppWindow {
     cwds: HashMap<String, String>,
     /// When each terminal's repo and branch were last read, and what it was doing.
     folders_checked: HashMap<String, FolderCheck>,
-    /// When Herdr started each terminal: a listing already in flight can't know them yet.
+    /// When Orz=3 started each terminal: a listing already in flight can't know them yet.
     born: RefCell<HashMap<String, Instant>>,
     /// Connection epoch: ignore replies from an old connection.
     core_generation: u64,
@@ -723,7 +723,7 @@ impl AppWindow {
         w.publish_layout_options();
         w.show_layout_notes(window, cx);
         if let Some((n, gone)) = missing {
-            let note = json!({ "title": format!("{n} needs mods that aren't here"), "body": format!("Showing Herdr instead. Missing: {}. Your {n} layout file is still there.", gone.join(", ")), "level": "info", "timeout": 12000 });
+            let note = json!({ "title": format!("{n} needs mods that aren't here"), "body": format!("Showing Orz=3 instead. Missing: {}. Your {n} layout file is still there.", gone.join(", ")), "level": "info", "timeout": 12000 });
             w.open_overlay(mods::new_overlay_id(), json!({ "kind": "toast", "notification": note }), window, cx);
         }
 
@@ -891,7 +891,7 @@ impl AppWindow {
                     if failures == 3 && let (Some(message), Some(id)) = (message, notice.as_ref()) {
                         if this.update_in(cx, |this, window, cx| {
                             this.open_overlay(id.clone(), json!({"kind":"toast", "notification":{
-                                "title":message, "body":"Herdr will reconnect automatically. Your last layout is kept.", "level":"warning"
+                                "title":message, "body":"Orz=3 will reconnect automatically. Your last layout is kept.", "level":"warning"
                             }}), window, cx);
                         }).is_err() { return; }
                     }
@@ -1160,7 +1160,7 @@ impl AppWindow {
 
     fn load_initial_layout(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<(String, Vec<String>)> {
         let name = mods::shared("layout").and_then(|v| v.as_str().map(str::to_owned)).filter(|n| layout_path(n).exists());
-        // A layout whose mods are gone starts on Herdr's instead of a wall of errors.
+        // A layout whose mods are gone starts on Orz=3's instead of a wall of errors.
         let gone = name.as_deref().map(missing_mods).unwrap_or_default();
         self.load_layout(if gone.is_empty() { name.as_deref().unwrap_or("main") } else { "main" });
         // Prepare the look without mounting mods. The first sync uses these
@@ -1213,7 +1213,7 @@ impl AppWindow {
             fill_ids(&mut chrome, &mut self.model);
         }
         self.file_chrome = chrome.clone();
-        // Herdr: project_options 以 file_chrome 为底重建树，壁纸也要写进它，
+        // Orz=3: project_options 以 file_chrome 为底重建树，壁纸也要写进它，
         // 否则投影出来又被换回纯色背景。
         if let Some(w) = crate::settings::load_person().ok().and_then(|p| p.wallpaper) {
             self.file_chrome.background = Some(crate::layout::Background::Image {
@@ -1229,7 +1229,7 @@ impl AppWindow {
         }
         self.picked_theme = state.theme.clone();
         state.apply(&mut chrome);
-        // Herdr: settings 里有壁纸就覆盖根节点背景 —— 布局的 image 让位给
+        // Orz=3: settings 里有壁纸就覆盖根节点背景 —— 布局的 image 让位给
         // settings.wallpaper，这样换图只改一处。放在 state.apply 之后，
         // 否则保存的布局状态会把背景改回去。
         if let Some(w) = crate::settings::load_person().ok().and_then(|p| p.wallpaper) {
@@ -1412,7 +1412,7 @@ impl AppWindow {
     /// What installing layouts kept of the person's own, as toasts.
     fn show_layout_notes(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         for clone in mods::take_sync_notes() {
-            let n = json!({ "title": format!("Your edits are in {clone}"), "body": "Herdr's own layouts and mods can't be changed: clone one to make it yours.", "level": "info", "timeout": 12000 });
+            let n = json!({ "title": format!("Your edits are in {clone}"), "body": "Orz=3's own layouts and mods can't be changed: clone one to make it yours.", "level": "info", "timeout": 12000 });
             self.open_overlay(mods::new_overlay_id(), json!({ "kind": "toast", "notification": n }), window, cx);
         }
     }
@@ -2575,7 +2575,7 @@ impl AppWindow {
         }
         self.written_seen.retain(|a, _| self.live.contains_key(a));
         changed |= self.share_seen(cx);
-        // Changes already made before Herdr started aren't news.
+        // Changes already made before Orz=3 started aren't news.
         if self.listed_once {
             for (addr, alert, looking) in alerts {
                 self.alert(&addr, alert, looking, window, cx);
@@ -2596,7 +2596,7 @@ impl AppWindow {
         }
     }
 
-    /// Tells the person an agent needs them or finished: Herdr's sounds, and a
+    /// Tells the person an agent needs them or finished: Orz=3's sounds, and a
     /// toast (drawn by the `toast` mod; click it to go there) unless they're
     /// looking at that agent.
     fn alert(&mut self, addr: &str, alert: model::Alert, looking: bool, window: &mut Window, cx: &mut Context<Self>) {
@@ -2699,7 +2699,7 @@ impl AppWindow {
 
     /// Puts a live terminal where its labels say, without changing what's
     /// shown. A space or tab the app doesn't know is made under the label's
-    /// id, unnamed (called Herdr's way).
+    /// id, unnamed (called Orz=3's way).
     fn adopt(&mut self, addr: &str, space: &str, ctx: Option<&str>) {
         adopt_layout(&mut self.model, addr, space, ctx, || {
             // Its live folder may not be read yet: the core's record has it.
@@ -2830,7 +2830,7 @@ impl AppWindow {
     // ---- creating terminals ------------------------------------------------
 
     /// The folder new terminals in `space` start in: where its shown tab's focused
-    /// pane is now (Herdr's "follow"), else the folder the space was made in.
+    /// pane is now (Orz=3's "follow"), else the folder the space was made in.
     fn folder_for(&self, space: &str) -> String {
         let p = self.model.space(space);
         let here = p.and_then(|p| p.active_tab()).and_then(|c| c.focused_pane()).and_then(|f| self.model.address_of(&f)).and_then(|a| self.cwds.get(&a).cloned());
@@ -2843,7 +2843,7 @@ impl AppWindow {
             Some(slot) if slot.available => Ok(()),
             Some(slot) => Err(slot.error.clone().unwrap_or_else(|| "This machine's layout is unavailable. Try again when it reconnects.".into())),
             None => Err(match machine {
-                Some(m) => format!("Herdr has no machine called {m}. See hc machine ls; machines added with --temp stay out of Herdr."),
+                Some(m) => format!("Orz=3 has no machine called {m}. See hc machine ls; machines added with --temp stay out of Orz=3."),
                 None => "This machine's layout is unavailable. Try again when it reconnects.".into(),
             }),
         }
@@ -3821,7 +3821,7 @@ impl AppWindow {
                     Err(e) => return self.fail(format!("layout: {e}")),
                 };
                 if layout_sync::without_clicks(&self.chrome, &n) != self.chrome {
-                    return self.fail("Only supported click/look fields can change on Herdr's own layouts: clone one for other changes");
+                    return self.fail("Only supported click/look fields can change on Orz=3's own layouts: clone one for other changes");
                 }
                 let mut state = layout_sync::State::between(&self.file_chrome, &n);
                 if n.look.theme == self.chrome.look.theme {
@@ -3886,7 +3886,7 @@ impl AppWindow {
             "layout.reset" => {
                 let name = Self::owned(a, "name").unwrap_or_else(|| self.layout_name.clone());
                 let Some((_, text)) = LAYOUTS.iter().find(|(n, _)| *n == name) else {
-                    return self.fail(format!("{name:?} isn't a layout Herdr ships"));
+                    return self.fail(format!("{name:?} isn't a layout Orz=3 ships"));
                 };
                 // Theirs is kept under a name nothing else has (never over an older one).
                 if layout_path(&name).exists() {
@@ -3972,7 +3972,7 @@ impl AppWindow {
                 }
                 return;
             }
-            // Herdr: 壁纸选择走 Rust 的文件对话框 —— 设置页的 JS 环境里
+            // Orz=3: 壁纸选择走 Rust 的文件对话框 —— 设置页的 JS 环境里
             // pickFiles 拿不到窗口，点了没反应。
             "app.wallpaper" => {
                 let picked = cx.prompt_for_paths(gpui::PathPromptOptions {
@@ -4049,8 +4049,8 @@ impl AppWindow {
                         Ok(true) => {}
                         Ok(false) => return self.fail("no update is ready yet"),
                         Err(error) => {
-                            let reason = format!("Couldn't replace Herdr's files: {error}.");
-                            return self.fail(if cfg!(windows) { format!("Close Herdr's terminals (or restart Windows) and try again. {reason}") } else { reason });
+                            let reason = format!("Couldn't replace Orz=3's files: {error}.");
+                            return self.fail(if cfg!(windows) { format!("Close Orz=3's terminals (or restart Windows) and try again. {reason}") } else { reason });
                         }
                     }
                     self.drain_documents(window, cx);
@@ -4061,7 +4061,7 @@ impl AppWindow {
                     crate::wsl::keep_awake(false);
                 }
                 if !crate::update::relaunch() && !updating {
-                    return self.fail("cannot restart Herdr; close and reopen it to switch");
+                    return self.fail("cannot restart Orz=3; close and reopen it to switch");
                 }
                 cx.quit();
             }
@@ -4458,7 +4458,7 @@ impl AppWindow {
             Request::Run { name, args } => self.run(&name, args, window, cx),
             Request::OpenOverlay { id, spec } => self.open_overlay(id, spec, window, cx),
             Request::CloseOverlay { id } => self.close_overlay(&id, window, cx),
-            Request::SetWindowTitle(title) => window.set_window_title(title.as_deref().unwrap_or("Herdr")),
+            Request::SetWindowTitle(title) => window.set_window_title(title.as_deref().unwrap_or("Orz=3")),
             Request::SetBadge(text) => crate::badge::set(text.as_deref()),
             Request::Refresh => self.refresh_mods(cx),
             Request::Control { cmd, reply } => {
@@ -4475,7 +4475,7 @@ impl AppWindow {
         if cmd.get("commands").is_some() {
             return crate::commands::listing();
         }
-        // Herdr was launched again: this window comes to the front instead.
+        // Orz=3 was launched again: this window comes to the front instead.
         if cmd.get("raise").is_some() {
             cx.activate(true);
             window.activate_window();
@@ -5224,7 +5224,7 @@ impl AppWindow {
                 .text_xs()
                 .text_color(c("blocked"))
                 .overflow_y_scroll()
-                .child(format!("{} did not load:\n\n{}\n\nFix the files; Herdr retries on save.", inst.name, error.as_deref().unwrap_or("?")))
+                .child(format!("{} did not load:\n\n{}\n\nFix the files; Orz=3 retries on save.", inst.name, error.as_deref().unwrap_or("?")))
                 .into_any_element(),
             None => div().into_any_element(),
         }
@@ -5618,14 +5618,14 @@ impl Element for OverlaySlot {
 const UPDATE_PILL_HEIGHT: f32 = 34.0;
 
 impl AppWindow {
-    /// "Herdr 0.2.0 is ready · Restart": the frame's, so no layout or mod can hide it.
+    /// "Orz=3 0.2.0 is ready · Restart": the frame's, so no layout or mod can hide it.
     /// What's waiting, in words: the pill shows it until clicked or dismissed.
     fn update_label() -> Option<String> {
         let core = crate::update::core();
         let core = core.ready.filter(|_| !core.updating && core.managed.is_none());
         match (crate::update::ready(), core) {
-            (Some(a), Some(c)) => Some(format!("Herdr {a} and herdr-core {c} are ready")),
-            (Some(a), None) => Some(format!("Herdr {a} is ready")),
+            (Some(a), Some(c)) => Some(format!("Orz=3 {a} and herdr-core {c} are ready")),
+            (Some(a), None) => Some(format!("Orz=3 {a} is ready")),
             (None, Some(c)) => Some(format!("herdr-core {c} is ready")),
             (None, None) => None,
         }
@@ -5772,7 +5772,7 @@ struct FolderCheck {
     repo: bool,
 }
 
-/// Changes made outside Herdr (a commit in another app): looked for this often,
+/// Changes made outside Orz=3 (a commit in another app): looked for this often,
 /// in repos, while the window is in front.
 const FOLDER_FALLBACK: Duration = Duration::from_secs(60);
 
@@ -6103,7 +6103,7 @@ fn program_of(report: &Value, argv: Option<&Value>) -> Value {
     crate::programs::of(app, &argv)
 }
 
-/// Herdr: 壁纸文件（settings.json 的 wallpaper，相对 ~/.config/herdr-app 或绝对路径），
+/// Orz=3: 壁纸文件（settings.json 的 wallpaper，相对 ~/.config/herdr-app 或绝对路径），
 /// 文件真的在才返回，避免路径写错时整窗空白。
 pub(crate) fn wallpaper_path() -> Option<std::path::PathBuf> {
     let name = settings::get().wallpaper.clone()?;
@@ -6144,7 +6144,7 @@ fn paint(el: Div, bg: &Paint) -> Div {
                 Fit::Cover => ObjectFit::Cover,
                 Fit::Contain => ObjectFit::Contain,
             };
-            // Herdr: 壁纸 + 一整层统一遮罩（ui_opacity）。UI 各层背景在 color()
+            // Orz=3: 壁纸 + 一整层统一遮罩（ui_opacity）。UI 各层背景在 color()
             // 里已变透明，所以全窗只有这一层黑，亮处暗处完全一致。
             let mask = gpui::hsla(0.0, 0.0, 0.04, crate::settings::get().ui_opacity);
             el.child(img(mods::app_dir().join(image)).absolute().top_0().left_0().size_full().object_fit(fit))
@@ -6224,7 +6224,7 @@ impl Render for AppWindow {
             .id("herdr")
             .track_focus(&self.focus)
             // `layout:<name>` key sections apply while that layout shows.
-            .key_context(key_context("Herdr", "layout", &self.layout_name))
+            .key_context(key_context("Orz=3", "layout", &self.layout_name))
             .size_full()
             .relative()
             .bg(background)
@@ -9093,7 +9093,7 @@ export default class Probe extends View {
             cx.window_title()
         };
         assert_eq!(title(json!("acorn"), cx).as_deref(), Some("acorn"));
-        assert_eq!(title(json!(null), cx).as_deref(), Some("Herdr"));
+        assert_eq!(title(json!(null), cx).as_deref(), Some("Orz=3"));
     }
 
     include!("window/pane_size_tests.rs");
@@ -9424,7 +9424,7 @@ export default class SystemToast extends View {
                 (id.clone(), this.copies[&format!("overlay:{id}")].inst.name.clone())
             })
         };
-        // Herdr's own notes ("Your edits are in …") may show up too.
+        // Orz=3's own notes ("Your edits are in …") may show up too.
         let shown = |id: &str, cx: &mut gpui::VisualTestContext| {
             cx.run_until_parked();
             view.update(cx, |this, _| this.overlays.iter().any(|o| o.id == id))

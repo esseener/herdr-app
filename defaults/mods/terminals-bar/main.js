@@ -4,7 +4,7 @@ import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { spaces, panes, run, theme, home, openOverlay, window as win, pickFolder } from "herdr";
 
-// Herdr: 颜色全部从主题取，不再硬编码 —— 这样 ui_opacity 和换肤都对标签栏生效。
+// Orz=3: 颜色全部从主题取，不再硬编码 —— 这样 ui_opacity 和换肤都对标签栏生效。
 let C = {
   tray: "#1d1f22",
   // The shown tab stands out; a hovered one only hints, so the two never look alike.
@@ -42,7 +42,7 @@ function lead(all, id) {
   return mine.find((p) => p.focused) ?? mine.find((p) => p.program?.agent) ?? mine[0];
 }
 
-// The program's tile from the app's table. Herdr: 缩小、去底色（透明），只留图标。
+// The program's tile from the app's table. Orz=3: 缩小、去底色（透明），只留图标。
 function tile(t, p) {
   const g = p?.program;
   const dot = p?.status && p.status !== "idle" ? t[p.status] : null;
@@ -104,7 +104,7 @@ function iconButton(id, icon, onClick) {
 }
 
 export default class TerminalsBar extends View {
-  // Herdr: 选一个文件夹，直接当成新空间（工作区）打开。
+  // Orz=3: 选一个文件夹，直接当成新空间（工作区）打开。
   async openFolder() {
     let folder = null;
     try {
