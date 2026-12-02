@@ -641,16 +641,6 @@ export default class Settings extends View {
     const typography = [
       this.row(
         t,
-        "背景壁纸",
-        s.wallpaper ? `当前：${s.wallpaper}` : "一张图铺满整个窗口。放到 backgrounds/ 下，或选任意图片。",
-        h_flex()
-          .gap(8)
-          .items_center()
-          .child(this.button(t, "st-wallpaper", "选择图片…", () => this.pickWallpaper(cx)))
-          .when(Boolean(s.wallpaper), (el) => el.child(this.button(t, "st-wallpaper-clear", "清除", () => this.change((q) => { delete q.wallpaper; }, cx)))),
-      ),
-      this.row(
-        t,
         "缩放",
         "所有内容：终端、面板、文字。",
         h_flex()
@@ -683,6 +673,18 @@ export default class Settings extends View {
     return v_flex()
       .w_full()
       .gap(26)
+      .child(this.group(t, "壁纸", [
+        this.row(
+          t,
+          "背景图",
+          s.wallpaper ? `当前：${s.wallpaper}` : "一张图铺满整个窗口，UI 浮在上面。",
+          h_flex()
+            .gap(8)
+            .items_center()
+            .child(this.button(t, "st-wallpaper", "选择图片…", () => this.pickWallpaper(cx)))
+            .when(Boolean(s.wallpaper), (el) => el.child(this.button(t, "st-wallpaper-clear", "清除", () => this.change((q) => { delete q.wallpaper; }, cx)))),
+        ),
+      ], "换图后立即生效；图片放 ~/.config/herdr-app/backgrounds/ 下，或选任意位置的图片。"))
       .child(this.layoutPicker(t, cx))
       .child(this.group(t, "主题", [
         this.row(t, "外观", "亮色或暗色，或跟随系统。", this.appearancePicker(t, cx)),
