@@ -603,17 +603,26 @@ export default class Settings extends View {
       );
   }
 
-  // viiv: 选一张图当整窗壁纸，写进 settings.json 的 wallpaper。
+  // viiv: 选一张图当整窗壁纸，写进 settings.json 的 wallpaper，并立即重载布局。
   async pickWallpaper(cx) {
     let paths = null;
     try {
       paths = await pickFiles({ prompt: "选择壁纸图片", multiple: false });
-    } catch {}
-    if (!paths || !paths.length) return;
+    } catch (e) {
+      notify({ title: "选择图片失败", body: String(e?.message ?? e), level: "error" });
+      return;
+    }
+    if (!paths || !paths.length) {
+      notify({ title: "没有选中图片", body: "文件选择器被取消，或没有返回路径。", level: "error" });
+      return;
+    }
     const home = appHome();
     let p = paths[0];
     if (p.startsWith(home + "/") || p.startsWith(home + "\\")) p = p.slice(home.length + 1);
     this.change((q) => { q.wallpaper = p; }, cx);
+    notify({ title: "壁纸已设为", body: p, level: "info" });
+    // 布局只在加载时读 wallpaper，重载当前布局才会立刻换图。
+    run("layout.switch", { name: shared("layout") ?? undefined });
   }
 
   look(t, cx) {
