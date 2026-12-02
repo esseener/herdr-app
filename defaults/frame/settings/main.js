@@ -48,6 +48,7 @@ export default class Settings extends View {
     this.fontInput.on("change", (_e, cx) => { this.filter = this.fontInput.value(); cx.notify(); });
     // viiv: Agent 编排（规划者/执行者/评审者 + 模型）
     this.agentPicking = null;
+    this.modelCache = {};
     this.agentInputs = {};
     for (const role of ["planner", "executor", "reviewer"]) {
       const cfg = (settings().agents ?? {})[role] ?? {};
@@ -629,6 +630,28 @@ export default class Settings extends View {
       );
   }
 
+  // viiv: 真实拉取各 agent 的模型清单（codex 读 magpie 模型目录，omp 跑 models --json）
+  async loadModels(prog) {
+    if (this.modelCache[prog]) return this.modelCache[prog];
+    let list = [];
+    try {
+      if (prog === "omp") {
+        const r = await exec("omp", ["models", "--json"]);
+        const d = JSON.parse(r.stdout);
+        list = (d.models ?? []).map((m) => m.id);
+      } else if (prog === "codex") {
+        const t = await readTextFile(appHome() + "/.codex/magpie-desktop-models.json");
+        const d = JSON.parse(t);
+        list = (d.models ?? []).map((m) => m.slug).filter(Boolean);
+      }
+    } catch (_e) {
+      list = [];
+    }
+    if (!list.length) list = AGENT_MODELS[prog] ?? [];
+    this.modelCache[prog] = list;
+    return list;
+  }
+
   // viiv: 程序/模型下拉
   agentPicker(t, role, kind, cx) {
     const cur = (settings().agents ?? {})[role] ?? {};
@@ -658,10 +681,14 @@ export default class Settings extends View {
   agentList(t, role, kind, cx) {
     const cur = (settings().agents ?? {})[role] ?? {};
     const prog = cur.program || "codex";
-    const opts = kind === "program" ? AGENT_PROGRAMS : (AGENT_MODELS[prog] ?? []);
+    const opts = kind === "program" ? AGENT_PROGRAMS : (this.modelCache[prog] ?? []);
+    if (kind === "model" && !this.modelCache[prog]) {
+      this.loadModels(prog).then(() => cx.notify());
+    }
     const choose = (v) => {
       this.saveAgent(role, kind, v, cx);
       this.agentPicking = null;
+    this.modelCache = {};
       cx.notify();
     };
     const item = (id, label) =>
@@ -679,6 +706,7 @@ export default class Settings extends View {
       .w(kind === "program" ? 170 : 250)
       .on_mouse_down_out((_e, cx) => {
         this.agentPicking = null;
+    this.modelCache = {};
         cx.notify();
       })
       .rounded(8)
