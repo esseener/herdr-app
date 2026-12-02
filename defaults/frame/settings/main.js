@@ -7,7 +7,7 @@ import { hc, exec, run, theme, themes, fonts, updates, telemetry, settings, layo
 const I = (name) => `frame/settings/${name}.svg`;
 
 const SECTIONS = [
-  { id: "look", title: "外观", icon: "palette" },
+  { id: "look", title: "常规", icon: "palette" },
   ...(window()?.platform === "macos" ? [{ id: "keyboard", title: "键盘", icon: "keyboard" }] : []),
   { id: "machines", title: "机器", icon: "server" },
   { id: "alerts", title: "提醒", icon: "bell" },
@@ -16,6 +16,18 @@ const SECTIONS = [
 ];
 
 const LOOKS = { main: "Orz=3", terminals: "终端", win98: "Orz=3 98" };
+
+// viiv: Agent 编排可选项（程序 → 它支持的模型）
+const AGENT_PROGRAMS = ["codex", "omp", "claude", "gemini", "cursor", "qwen", "crush"];
+const AGENT_MODELS = {
+  codex: ["gpt-5.2", "gpt-5.1-codex", "gpt-5-codex-mini", "o3", "o4-mini", "gpt-4.1"],
+  omp: ["claude-sonnet-4", "claude-opus-4", "gpt-5.2", "gemini-2.5-pro", "qwen3-coder", "deepseek-v3"],
+  claude: ["claude-sonnet-4", "claude-opus-4", "claude-haiku-4"],
+  gemini: ["gemini-2.5-pro", "gemini-2.5-flash"],
+  cursor: ["auto", "sonnet-4", "gpt-5.2"],
+  qwen: ["qwen3-coder-plus", "qwen3-max"],
+  crush: ["claude-sonnet-4", "gpt-5.2"],
+};
 const APPEARANCES = [
   [null, "跟随系统"],
   ["light", "亮色"],
@@ -35,6 +47,7 @@ export default class Settings extends View {
     this.fontInput = InputState.new({ placeholder: "输入以搜索字体" });
     this.fontInput.on("change", (_e, cx) => { this.filter = this.fontInput.value(); cx.notify(); });
     // viiv: Agent 编排（规划者/执行者/评审者 + 模型）
+    this.agentPicking = null;
     this.agentInputs = {};
     for (const role of ["planner", "executor", "reviewer"]) {
       const cfg = (settings().agents ?? {})[role] ?? {};
@@ -615,6 +628,66 @@ export default class Settings extends View {
       );
   }
 
+  // viiv: 程序/模型下拉
+  agentPicker(t, role, kind, cx) {
+    const cur = (settings().agents ?? {})[role] ?? {};
+    const value = kind === "program" ? (cur.program ?? "") : (cur.model ?? "");
+    const key = `${role}-${kind}`;
+    const open = this.agentPicking === key;
+    const placeholder = kind === "program" ? "选择程序" : "选择模型";
+    const trigger = div()
+      .id(`st-ag-${key}`)
+      .min_w(kind === "program" ? 120 : 190)
+      .px(10)
+      .py(5)
+      .rounded(7)
+      .border_1()
+      .border_color(open ? t.accent : t.border)
+      .bg(t.raised)
+      .cursor_pointer()
+      .hover((s) => s.bg(t.hover))
+      .on_click((_e, cx) => {
+        this.agentPicking = open ? null : key;
+        cx.notify();
+      })
+      .child(div().text_size(12.5).text_color(value ? t.foreground : t.muted).child(value || placeholder));
+    return Popup.new(`st-ag-pop-${key}`, trigger).when(open, (el) => el.content(this.agentList(t, role, kind, cx)));
+  }
+
+  agentList(t, role, kind, cx) {
+    const cur = (settings().agents ?? {})[role] ?? {};
+    const prog = cur.program || "codex";
+    const opts = kind === "program" ? AGENT_PROGRAMS : (AGENT_MODELS[prog] ?? []);
+    const choose = (v) => {
+      this.saveAgent(role, kind, v, cx);
+      this.agentPicking = null;
+      cx.notify();
+    };
+    const item = (id, label) =>
+      div()
+        .id(id)
+        .px(10)
+        .py(5)
+        .rounded(6)
+        .cursor_pointer()
+        .hover((s) => s.bg(t.hover))
+        .on_click(() => choose(label))
+        .child(div().text_size(12.5).text_color(t.foreground).child(label));
+    return v_flex()
+      .id(`st-ag-list-${role}-${kind}`)
+      .w(kind === "program" ? 170 : 250)
+      .on_mouse_down_out((_e, cx) => {
+        this.agentPicking = null;
+        cx.notify();
+      })
+      .rounded(8)
+      .border_1()
+      .border_color(t.border)
+      .bg(t.background)
+      .p(4)
+      .children(opts.map((o, i) => item(`st-ag-${role}-${kind}-${i}`, o)));
+  }
+
   // viiv: 写 agent 编排配置到 settings.json
   saveAgent(role, key, value, cx) {
     const cur = { ...(settings().agents ?? {}) };
@@ -714,8 +787,8 @@ export default class Settings extends View {
             h_flex()
               .gap(6)
               .items_center()
-              .child(Input.new(this.agentInputs[role].program).w(110).h(28).px(8).rounded(6).border_1().border_color(t.input).bg(t.background).text_size(12).text_color(t.foreground))
-              .child(Input.new(this.agentInputs[role].model).w(190).h(28).px(8).rounded(6).border_1().border_color(t.input).bg(t.background).text_size(12).text_color(t.foreground)),
+              .child(this.agentPicker(t, role, "program", cx))
+              .child(this.agentPicker(t, role, "model", cx)),
           ),
         ),
       ], "程序 + 模型，写进 settings.json；oc 启动 agent 时按这里给的模型走。"))
