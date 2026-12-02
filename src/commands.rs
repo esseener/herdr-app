@@ -102,6 +102,7 @@ pub const COMMANDS: &[Command] = &[
     cmd("app.reset", &[], "The escape hatch: set the shown layout and keys aside, back to the default screen."),
     cmd("app.theme", &[req("name")], "Use a theme (a preset or themes/<name>.json)."),
     cmd("app.wallpaper", &[], "选择一张图片作为整窗壁纸。"),
+    cmd("app.set_agent", &[req("role"), req("kind"), req("value")], "设置 agent 角色的程序或模型。"),
     cmd("app.zoom_in", &[], "Make everything bigger."),
     cmd("app.zoom_out", &[], "Make everything smaller."),
     cmd("app.zoom_reset", &[], "Back to normal size."),
