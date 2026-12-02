@@ -2,7 +2,7 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, Scrollbar, InputState, Input, Popup } from "gpui-base";
-import { hc, exec, run, theme, themes, fonts, updates, telemetry, settings, layout, layoutOptions, unavailableLayoutOptions, layouts, shared, appHome, readTextFile, writeTextFile, playSound, props, closeOverlay, notify, window } from "herdr";
+import { hc, exec, run, theme, themes, fonts, updates, telemetry, settings, layout, layoutOptions, unavailableLayoutOptions, layouts, shared, appHome, readTextFile, writeTextFile, playSound, props, closeOverlay, notify, window, pickFiles } from "herdr";
 
 const I = (name) => `frame/settings/${name}.svg`;
 
@@ -603,6 +603,19 @@ export default class Settings extends View {
       );
   }
 
+  // viiv: 选一张图当整窗壁纸，写进 settings.json 的 wallpaper。
+  async pickWallpaper(cx) {
+    let paths = null;
+    try {
+      paths = await pickFiles({ prompt: "选择壁纸图片", multiple: false });
+    } catch {}
+    if (!paths || !paths.length) return;
+    const home = appHome();
+    let p = paths[0];
+    if (p.startsWith(home + "/") || p.startsWith(home + "\\")) p = p.slice(home.length + 1);
+    this.change((q) => { q.wallpaper = p; }, cx);
+  }
+
   look(t, cx) {
     const s = settings();
     const p = this.person;
@@ -626,6 +639,16 @@ export default class Settings extends View {
           .when(Boolean(sizeKey), (el) => el.child(this.stepper(t, `st-${sizeKey}`, `${Math.round(sizeNow)}`, (_e, cx) => size(sizeKey, sizeNow, -1, cx), (_e, cx) => size(sizeKey, sizeNow, 1, cx)))),
       );
     const typography = [
+      this.row(
+        t,
+        "背景壁纸",
+        s.wallpaper ? `当前：${s.wallpaper}` : "一张图铺满整个窗口。放到 backgrounds/ 下，或选任意图片。",
+        h_flex()
+          .gap(8)
+          .items_center()
+          .child(this.button(t, "st-wallpaper", "选择图片…", () => this.pickWallpaper(cx)))
+          .when(Boolean(s.wallpaper), (el) => el.child(this.button(t, "st-wallpaper-clear", "清除", () => this.change((q) => { delete q.wallpaper; }, cx)))),
+      ),
       this.row(
         t,
         "Zoom",
