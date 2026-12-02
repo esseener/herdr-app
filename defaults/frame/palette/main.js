@@ -422,7 +422,7 @@ export default class Palette extends View {
       .min_h(0)
       .p(18)
       .gap(10)
-      .bg(t.popover)
+      .bg("#00000073")
       .on_key_down((e, cx) => {
         const k = e.key;
         if (k === "escape") return this.close();
@@ -445,7 +445,7 @@ export default class Palette extends View {
           .rounded(9)
           .border_1()
           .border_color(t.accent)
-          .bg(t.background)
+          .bg("#00000099")
           .child(svg(win()?.platform === "macos" ? "frame/palette/command.svg" : "mods/workspace-chrome/search.svg").size(16).text_color(t.dim))
           .child(Input.new(this.input).flex_1().h_full().text_size(12.8).text_color(t.foreground))
           .child(div().text_size(11).text_color(t.dim).child("Esc")),
