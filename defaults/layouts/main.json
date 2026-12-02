@@ -4,13 +4,13 @@
   "options": {
     "pane_gaps": {
       "kind": "choice",
-      "label": "Pane gaps",
-      "description": "Space between split panes.",
+      "label": "窗格间距",
+      "description": "分屏窗格之间的空隙。",
       "default": "off",
       "choices": [
         {
           "value": "off",
-          "label": "Off"
+          "label": "关"
         },
         {
           "value": "4",
@@ -156,49 +156,49 @@
     },
     "sidebar_button": {
       "kind": "choice",
-      "label": "Sidebar button",
-      "description": "What clicking the sidebar button does.",
+      "label": "侧栏按钮",
+      "description": "点击侧栏按钮时做什么。",
       "default": "rail",
       "choices": [
         {
           "value": "rail",
-          "label": "Fold to rail"
+          "label": "折叠成窄条"
         },
         {
           "value": "hide",
-          "label": "Hide"
+          "label": "隐藏"
         }
       ]
     },
     "space_marks": {
       "kind": "choice",
-      "label": "Space marks",
-      "description": "How spaces are marked in the sidebar.",
+      "label": "空间标记",
+      "description": "空间在侧栏里怎么标记。",
       "default": "color",
       "choices": [
         {
           "value": "color",
-          "label": "Color"
+          "label": "颜色"
         },
         {
           "value": "letter",
-          "label": "Letter"
+          "label": "字母"
         }
       ]
     },
     "helpers": {
       "kind": "choice",
-      "label": "Helpers",
-      "description": "How an agent's helpers start in the agents list. Your own folds are kept.",
+      "label": "助手",
+      "description": "agent 的助手在列表里怎么起始。你自己的折叠会保留。",
       "default": "show",
       "choices": [
         {
           "value": "show",
-          "label": "Show"
+          "label": "展开"
         },
         {
           "value": "folded",
-          "label": "Folded"
+          "label": "折叠"
         }
       ]
     }

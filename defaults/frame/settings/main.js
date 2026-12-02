@@ -7,19 +7,19 @@ import { hc, exec, run, theme, themes, fonts, updates, telemetry, settings, layo
 const I = (name) => `frame/settings/${name}.svg`;
 
 const SECTIONS = [
-  { id: "look", title: "Look", icon: "palette" },
-  ...(window()?.platform === "macos" ? [{ id: "keyboard", title: "Keyboard", icon: "keyboard" }] : []),
-  { id: "machines", title: "Machines", icon: "server" },
-  { id: "alerts", title: "Alerts", icon: "bell" },
-  { id: "updates", title: "Updates", icon: "refresh" },
-  { id: "privacy", title: "Privacy", icon: "shield" },
+  { id: "look", title: "外观", icon: "palette" },
+  ...(window()?.platform === "macos" ? [{ id: "keyboard", title: "键盘", icon: "keyboard" }] : []),
+  { id: "machines", title: "机器", icon: "server" },
+  { id: "alerts", title: "提醒", icon: "bell" },
+  { id: "updates", title: "更新", icon: "refresh" },
+  { id: "privacy", title: "隐私", icon: "shield" },
 ];
 
-const LOOKS = { main: "viiv", terminals: "Terminals", win98: "viiv 98" };
+const LOOKS = { main: "viiv", terminals: "终端", win98: "viiv 98" };
 const APPEARANCES = [
-  [null, "System"],
-  ["light", "Light"],
-  ["dark", "Dark"],
+  [null, "跟随系统"],
+  ["light", "亮色"],
+  ["dark", "深色"],
 ];
 
 // What the app uses when settings.json names no font (settings.rs).
@@ -32,7 +32,7 @@ export default class Settings extends View {
     this.section = SECTIONS.some((s) => s.id === asked) ? asked : "look";
     this.picking = null; // "font" | "ui_font" | "wsl" while its list is open
     this.filter = "";
-    this.fontInput = InputState.new({ placeholder: "Type to search fonts" });
+    this.fontInput = InputState.new({ placeholder: "输入以搜索字体" });
     this.fontInput.on("change", (_e, cx) => { this.filter = this.fontInput.value(); cx.notify(); });
     this.renameInput = InputState.new();
     this.renameInput.on("focus", (_e, cx) => { this.renameFocused = true; cx.notify(); });
@@ -64,8 +64,8 @@ export default class Settings extends View {
       if (this.section === "machines") await this.loadMachines();
       cx.notify();
     });
-    // After "Check now": follow the look (the answer comes from the app), then
-    // "Up to date" for a moment.
+    // After "立即检查": follow the look (the answer comes from the app), then
+    // "已是最新" for a moment.
     cx.timer.every(300, (cx) => {
       if (!this.asked) return;
       if (updates().checking) this.asked = Date.now();
@@ -138,11 +138,11 @@ export default class Settings extends View {
       let next;
       try {
         await this.load();
-        if (this.broken) return { title: "settings.json has errors: fix it first" };
+        if (this.broken) return { title: "settings.json 有错误：先修好" };
         next = JSON.parse(JSON.stringify(this.person));
         edit(next);
       } catch (e) {
-        return { title: "Cannot read settings.json", body: String(e?.message ?? e) };
+        return { title: "读不到 settings.json", body: String(e?.message ?? e) };
       }
       try {
         await writeTextFile(this.file(), JSON.stringify(next, null, 2) + "\n", this.raw);
@@ -152,7 +152,7 @@ export default class Settings extends View {
         error = e;
       }
     }
-    return { title: "Not saved to settings.json", body: String(error?.message ?? error) };
+    return { title: "未写入 settings.json", body: String(error?.message ?? error) };
   }
 
   close() {
@@ -322,7 +322,7 @@ export default class Settings extends View {
     return this.pickerTile(t, selected)
       .id(`st-l-${name}`)
       .role("button")
-      .accessibility_label(selected ? `${title}, in use` : title)
+      .accessibility_label(selected ? `${title}，使用中` : title)
       .tooltip(title)
       .on_click((_e, cx) => {
         run("layout.switch", { name });
@@ -346,12 +346,12 @@ export default class Settings extends View {
       .child(v_flex().flex_grow(1).flex_basis(125).min_w(0).gap(5)
         .child(h_flex().items_center().flex_wrap().gap(8)
           .child(div().text_size(15).font_semibold().text_color(t.foreground).child(title))
-          .child(div().px(7).py(2).rounded(6).bg(t.hover).text_size(11).font_medium().text_color(t.accent).child("In use")))
-        .when(!options, (el) => el.child(div().text_size(12).text_color(t.muted).child("This layout has no options."))));
+          .child(div().px(7).py(2).rounded(6).bg(t.hover).text_size(11).font_medium().text_color(t.accent).child("使用中")))
+        .when(!options, (el) => el.child(div().text_size(12).text_color(t.muted).child("这个布局没有可选项。"))));
     return v_flex().w_full().gap(26)
-      .child(this.group(t, "Layout", options ? [active, options] : [active]))
+      .child(this.group(t, "布局", options ? [active, options] : [active]))
       .when(others.length > 0, (el) => el.child(v_flex().w_full()
-        .child(this.heading(t, "Other layouts", others.length))
+        .child(this.heading(t, "其他布局", others.length))
         .child(h_flex().w_full().flex_wrap().gap(6)
           .children(others.map((name) => {
             const title = this.layoutTitle(name);
@@ -377,7 +377,7 @@ export default class Settings extends View {
       const previous = layouts && Object.hasOwn(layouts, name) ? layouts[name] : undefined;
       const ensureMap = (object, path) => {
         if (object !== undefined && (!object || typeof object !== "object" || Array.isArray(object)))
-          throw new Error(`${path} must be an object`);
+          throw new Error(`${path} 必须是对象`);
       };
       ensureMap(layouts, "layouts");
       ensureMap(previous, `layouts.${name}`);
@@ -388,22 +388,22 @@ export default class Settings extends View {
     return v_flex()
       .w_full()
       .child(h_flex().px(16).pt(10).gap(8).flex_wrap().items_center()
-        .child(div().text_size(12).font_medium().text_color(t.muted).child(`${title} options`))
-        .child(div().text_size(12).text_color(t.muted).child("Only affects this layout.")))
+        .child(div().text_size(12).font_medium().text_color(t.muted).child(`${title} 选项`))
+        .child(div().text_size(12).text_color(t.muted).child("只影响这个布局。")))
       .child(this.rows(t, entries.map(([key, option]) => {
         const id = `st-opt-${key}`;
         const value = Object.hasOwn(active, key) ? active[key] : option.default;
         const availability = Object.hasOwn(unavailable, key) ? unavailable[key] : null;
         const blocked = availability?.blocked ?? {};
         const missing = [...new Set(Object.values(blocked).flat())].join(", ");
-        const description = [option.description, missing && `Requires mod: ${missing}.`].filter(Boolean).join(" ");
+        const description = [option.description, missing && `需要 mod：${missing}。`].filter(Boolean).join(" ");
         const isSwitch = option.kind === "switch";
         const choose = (value, cx) => change(key, () => isSwitch ? value === "on" : value, cx);
         if (isSwitch && !availability) {
           const control = this.toggle(t, id, value, (_e, cx) => change(key, (saved) => !(typeof saved === "boolean" ? saved : option.default), cx));
           return this.row(t, option.label, description, control);
         }
-        const choices = isSwitch ? [{ value: "off", label: "Off" }, { value: "on", label: "On" }] : option.choices;
+        const choices = isSwitch ? [{ value: "off", label: "关" }, { value: "on", label: "开" }] : option.choices;
         const control = this.layoutOptionPicker(t, id, choices, availability ? availability.active : value, choose, blocked);
         return this.row(t, option.label, description, control);
       })));
@@ -598,7 +598,7 @@ export default class Settings extends View {
           .h(200)
           .p(4)
           .overflow_y_scrollbar()
-          .when(!q, (el) => el.child(item(`st-fd-${which}`, `Default (${def})`, def, (_e, cx) => choose(null, cx))))
+          .when(!q, (el) => el.child(item(`st-fd-${which}`, `默认（${def}）`, def, (_e, cx) => choose(null, cx))))
           .children(matches.map((f, i) => item(`st-fi-${which}-${i}`, f, f, (_e, cx) => choose(f, cx)))),
       );
   }
@@ -628,7 +628,7 @@ export default class Settings extends View {
       this.row(
         t,
         title,
-        own(which, family, def) ? "This layout sets its own; yours shows in the others." : null,
+        own(which, family, def) ? "这个布局有自己的设置；你的设置在其他布局生效。" : null,
         h_flex()
           .max_w_full()
           .flex_wrap()
@@ -651,54 +651,54 @@ export default class Settings extends View {
       ),
       this.row(
         t,
-        "Zoom",
-        "Everything: terminals, panels, text.",
+        "缩放",
+        "所有内容：终端、面板、文字。",
         h_flex()
           .gap(8)
           .items_center()
           .child(this.stepper(t, "st-zoom", `${Math.round(s.zoom * 100)}%`, () => run("app.zoom_out"), () => run("app.zoom_in")))
-          .child(this.button(t, "st-zoom-reset", "Reset", () => run("app.zoom_reset"))),
+          .child(this.button(t, "st-zoom-reset", "重置", () => run("app.zoom_reset"))),
       ),
-      fontRow("font", "font_size", "Terminal font", s.font_family, DEFAULT_FONT, s.font_size),
+      fontRow("font", "font_size", "终端字体", s.font_family, DEFAULT_FONT, s.font_size),
       this.row(
         t,
-        "Terminal font weight",
-        own("font_weight", s.font_weight, 500) ? "This layout sets its own; yours shows in the others." : `Bold text is ${s.font_weight_bold ?? 700} (font_weight_bold in settings.json).`,
+        "终端字重",
+        own("font_weight", s.font_weight, 500) ? "这个布局有自己的设置；你的设置在其他布局生效。" : `粗体是 ${s.font_weight_bold ?? 700}（settings.json 里的 font_weight_bold）。`,
         this.stepper(t, "st-font_weight", `${s.font_weight}`, (_e, cx) => step("font_weight", s.font_weight, -100, 100, 900, cx), (_e, cx) => step("font_weight", s.font_weight, 100, 100, 900, cx)),
       ),
       ...[
-        ["terminal_line_height", "Terminal line height", 0.8, 2, 0.1],
-        ["terminal_cell_width", "Terminal cell width", 0.8, 2, 0.05],
-        ["terminal_scroll_speed", "Terminal scroll speed", 0.1, 5, 0.1],
+        ["terminal_line_height", "终端行高", 0.8, 2, 0.1],
+        ["terminal_cell_width", "终端单元格宽度", 0.8, 2, 0.05],
+        ["terminal_scroll_speed", "终端滚动速度", 0.1, 5, 0.1],
       ].map(([key, title, min, max, step]) => {
         const by = (d) => (_e, cx) => this.change((q) => (q[key] = Math.max(min, Math.min(max, Math.round(Math.round(((q[key] ?? s[key]) + d) / step) * step * 100) / 100))), cx);
         return this.row(
           t, title,
-          own(key, s[key], 1) ? "This layout sets its own; yours shows in the others." : null,
+          own(key, s[key], 1) ? "这个布局有自己的设置；你的设置在其他布局生效。" : null,
           this.stepper(t, `st-${key}`, `${Math.round(s[key] * 100)}%`, by(-step), by(step)),
         );
       }),
-      fontRow("ui_font", null, "Interface font", s.ui_font_family, DEFAULT_UI_FONT),
+      fontRow("ui_font", null, "界面字体", s.ui_font_family, DEFAULT_UI_FONT),
     ];
     return v_flex()
       .w_full()
       .gap(26)
       .child(this.layoutPicker(t, cx))
-      .child(this.group(t, "Theme", [
-        this.row(t, "Appearance", "Light or dark, or as your system is now.", this.appearancePicker(t, cx)),
-        this.row(t, "Dark", null, this.themePicker(t, false)),
-        this.row(t, "Light", null, this.themePicker(t, true)),
-      ], "For the layout you're in: each layout keeps its own light and dark theme."))
-      .child(this.group(t, "Size and fonts", typography));
+      .child(this.group(t, "主题", [
+        this.row(t, "外观", "亮色或暗色，或跟随系统。", this.appearancePicker(t, cx)),
+        this.row(t, "深色", null, this.themePicker(t, false)),
+        this.row(t, "亮色", null, this.themePicker(t, true)),
+      ], "只对当前布局生效：每个布局有自己的亮色和暗色主题。"))
+      .child(this.group(t, "大小与字体", typography));
   }
 
   keyboard(t) {
     const choices = [
-      ["auto", "Automatic (Alt on US keyboards)"],
+      ["auto", "自动（美式键盘为 Alt）"],
       ["on", "Alt"],
-      ["off", "Types characters"],
-      ["left", "Left Option is Alt"],
-      ["right", "Right Option is Alt"],
+      ["off", "输入字符"],
+      ["left", "左 Option 键当 Alt"],
+      ["right", "右 Option 键当 Alt"],
     ];
     const rows = choices.map(([value, label], i) => {
       const on = (this.person.option_as_alt ?? "auto") === value;
@@ -717,7 +717,7 @@ export default class Settings extends View {
         .child(div().text_color(on ? t.accent : t.muted).child(on ? "◉" : "○"))
         .child(div().text_size(13.5).text_color(t.foreground).child(label));
     });
-    return this.group(t, "Option key", rows, "Use Option for terminal shortcuts or to type accents and special characters.");
+    return this.group(t, "Option 键", rows, "Option 用于终端快捷键，或输入重音和特殊字符。");
   }
 
   // Machines -------------------------------------------------------------
@@ -728,19 +728,19 @@ export default class Settings extends View {
     if (window()?.platform === "windows") {
       try {
         const w = await exec("wsl.exe", ["--list", "--quiet"]);
-        if (w.code !== 0) throw new Error(w.stderr || w.stdout || `wsl.exe exited with ${w.code}`);
+        if (w.code !== 0) throw new Error(w.stderr || w.stdout || `wsl.exe 退出码 ${w.code}`);
         this.wslListError = null;
         this.wslDistros = w.stdout
           .split(/\r?\n/)
           .map((s) => s.replace(/\0/g, "").trim())
           .filter((s, i, all) => s && !["docker-desktop", "docker-desktop-data"].includes(s.toLowerCase()) && all.findIndex((d) => d.toLowerCase() === s.toLowerCase()) === i);
-      } catch (e) { this.wslListError = `Couldn't list WSL distros: ${String(e)}`; }
+      } catch (e) { this.wslListError = `列不出 WSL 发行版：${String(e)}`; }
     }
     try {
       const r = await hc(["machine", "ls", "--json"]);
-      if (r.code !== 0) throw new Error(r.stderr || r.stdout || "Couldn't read machines.");
+      if (r.code !== 0) throw new Error(r.stderr || r.stdout || "读不到机器列表。");
       const list = JSON.parse(r.stdout).machines;
-      if (!Array.isArray(list)) throw new Error("Couldn't read machines.");
+      if (!Array.isArray(list)) throw new Error("读不到机器列表。");
       this.machineList = list.filter((m) => !m.temporary);
       this.machineError = null;
     } catch (e) {
@@ -765,10 +765,10 @@ export default class Settings extends View {
         const r = await hc(args);
         let payload = null;
         try { payload = JSON.parse(r.stdout || r.stderr); } catch {}
-        if (r.code !== 0) throw new Error(payload?.error?.message || (r.stderr || r.stdout || "It didn't work.").trim());
+        if (r.code !== 0) throw new Error(payload?.error?.message || (r.stderr || r.stdout || "没成功。").trim());
         const message = action === "update"
-          ? `Updated ${machine}${payload?.version ? ` to hc ${payload.version}` : ""}; its terminals kept running.`
-          : action === "rename" ? `Renamed ${machine} to ${name.trim()}.` : `Removed ${machine}; its terminals keep running there.`;
+          ? `Updated ${machine}${payload?.version ? ` to hc ${payload.version}` : ""}；它的终端继续跑。`
+          : action === "rename" ? `已把 ${machine} 重命名为 ${name.trim()}。` : `已移除 ${machine}；它的终端会继续跑。`;
         if (action === "update") this.machineResults[machine] = { message, ok: true };
         else this.machineNotice = message;
       } catch (e) {
@@ -806,10 +806,10 @@ export default class Settings extends View {
     const color = ["connected", "online"].includes(m.state) ? t.ansi2 : ["connecting", "reconnecting"].includes(m.state) ? t.working : t.blocked;
     const result = this.machineResults[m.name];
     const controls = h_flex().max_w_full().flex_wrap().gap(6).items_center();
-    if (busy) controls.child(svg("mods/workspace-chrome/spinner.svg").size(12).text_color(t.working).spin(900)).child(div().text_size(12).text_color(t.muted).child(busy === "update" ? "Updating…" : busy === "rename" ? "Renaming…" : "Removing…"));
+    if (busy) controls.child(svg("mods/workspace-chrome/spinner.svg").size(12).text_color(t.working).spin(900)).child(div().text_size(12).text_color(t.muted).child(busy === "update" ? "更新中…" : busy === "rename" ? "重命名中…" : "移除中…"));
     else {
-      if (this.olderCore(m.version, localVersion)) controls.child(this.button(t, `st-m-update-${m.name}`, "Update", (_e, cx) => this.machineAction(m.name, "update", cx)));
-      for (const [action, label] of [["rename", "Rename"], ["rm", "Remove"]]) {
+      if (this.olderCore(m.version, localVersion)) controls.child(this.button(t, `st-m-update-${m.name}`, "更新", (_e, cx) => this.machineAction(m.name, "update", cx)));
+      for (const [action, label] of [["rename", "重命名"], ["rm", "移除"]]) {
         controls.child(this.button(t, `st-m-${action}-${m.name}`, label, (_e, cx) => {
           this.machineEdit = { machine: m.name, action, name: m.name };
           if (action === "rename") {
@@ -829,32 +829,32 @@ export default class Settings extends View {
           .child(div().text_size(13.5).text_color(t.foreground).child(m.name))
           .child(div().text_size(12).line_height("17px").text_color(t.muted).child(`${m.target ?? ""} · ${state} · ${m.version ? `hc ${m.version}` : "hc version unknown"}`)))
         .when(m.keeps_running_after_logout === false, el => el.child(div().id(`st-m-logout-${m.name}`)
-          .text_color(t.blocked).cursor_pointer().tooltip("Agents stop when you disconnect. Click for the fix.")
+          .text_color(t.blocked).cursor_pointer().tooltip("断开后 agent 会停止。点这里修复。")
           .on_click(() => run("mod.open", { name: "machine-add" })).child("⚠")))
         .child(controls.flex_none()));
     if (m.state === "needs_login") {
       const command = `hc machine login ${m.name}`;
       row.child(v_flex().gap(5)
-        .child(div().text_size(12.5).text_color(t.blocked).child("needs a login: run"))
+        .child(div().text_size(12.5).text_color(t.blocked).child("需要登录：运行"))
         .child(h_flex().gap(8).items_center()
           .child(div().flex_1().min_w(0).text_size(12.5).text_color(t.foreground).child(command))
-          .child(this.button(t, `st-m-login-copy-${m.name}`, this.copiedLogin === command ? "Copied" : "Copy", (_e, cx) => {
+          .child(this.button(t, `st-m-login-copy-${m.name}`, this.copiedLogin === command ? "已复制" : "复制", (_e, cx) => {
             cx.write_to_clipboard(command);
             this.copiedLogin = command;
             cx.notify();
           }))));
     }
-    if (busy === "update") row.child(div().text_size(12.5).text_color(t.dim).child("Copying this computer's herdr-core. Its terminals keep running."));
+    if (busy === "update") row.child(div().text_size(12.5).text_color(t.dim).child("正在复制本机的 herdr-core。终端不受影响。"));
     if (edit && !busy) {
-      const cancel = this.button(t, `st-m-cancel-${m.name}`, "Cancel", (_e, cx) => { this.machineEdit = null; this.handle.focus(); cx.notify(); });
+      const cancel = this.button(t, `st-m-cancel-${m.name}`, "取消", (_e, cx) => { this.machineEdit = null; this.handle.focus(); cx.notify(); });
       if (edit.action === "rm") row.child(v_flex().gap(8)
-        .child(div().text_size(12.5).text_color(t.muted).child(`Remove ${m.name}? Its terminals keep running there.`))
-        .child(h_flex().gap(6).child(cancel).child(this.button(t, `st-m-confirm-${m.name}`, "Remove machine", (_e, cx) => this.machineAction(m.name, "rm", cx)))));
+        .child(div().text_size(12.5).text_color(t.muted).child(`移除 ${m.name}？它的终端会继续跑。`))
+        .child(h_flex().gap(6).child(cancel).child(this.button(t, `st-m-confirm-${m.name}`, "移除机器", (_e, cx) => this.machineAction(m.name, "rm", cx)))));
       else row.child(v_flex().gap(6)
-        .child(div().text_size(12).text_color(t.dim).child("New name (addresses using the old name stop working)"))
+        .child(div().text_size(12).text_color(t.dim).child("新名称（用旧名称的地址会失效）"))
         .child(h_flex().gap(6).items_center()
           .child(Input.new(this.renameInput).flex_1().min_w(0).h(32).px(10).rounded(7).border_1().border_color(this.renameFocused ? t.accent : t.input).bg(t.background).text_size(13).text_color(t.foreground))
-          .child(cancel).child(this.button(t, `st-m-save-${m.name}`, "Save", (_e, cx) => this.machineAction(m.name, "rename", cx, edit.name)))));
+          .child(cancel).child(this.button(t, `st-m-save-${m.name}`, "保存", (_e, cx) => this.machineAction(m.name, "rename", cx, edit.name)))));
     }
     if (result) row.child(div().text_size(12.5).text_color(result.ok ? t.ansi2 : t.blocked).child(result.message));
     return row;
@@ -877,7 +877,7 @@ export default class Settings extends View {
 
   wslButton(t) {
     const open = this.picking === "wsl";
-    const label = this.person.wsl ? `${this.person.wsl} (WSL)` : "Windows";
+    const label = this.person.wsl ? `${this.person.wsl}（WSL）` : "Windows";
     const trigger = h_flex()
       .id("st-wsl-button")
       .min_w(140)
@@ -907,7 +907,7 @@ export default class Settings extends View {
     const now = this.person.wsl ?? null;
     const distros = [...this.wslDistros];
     if (now && !distros.includes(now)) distros.unshift(now);
-    const choices = [[null, "Windows"], ...distros.map((d) => [d, `${d} (WSL)`])];
+    const choices = [[null, "Windows"], ...distros.map((d) => [d, `${d}（WSL）`])];
     return v_flex()
       .id("st-wsl-list")
       .min_w(140)
@@ -945,7 +945,7 @@ export default class Settings extends View {
     const hasWsl = window()?.platform === "windows" && (this.wslDistros.length > 0 || Boolean(selectedWsl) || Boolean(activeWsl));
     const connected = Boolean(version);
     const pendingRestart = hasWsl && selectedWsl !== activeWsl;
-    const localAbout = `${activeWsl ? `WSL (${activeWsl}) · ` : ""}${connected || !hasWsl ? "Connected · " : ""}${version ? `hc ${version}` : "hc version unknown"}${pendingRestart ? ` · Restart to switch to ${selectedWsl ?? "Windows"}` : ""}`;
+    const localAbout = `${activeWsl ? `WSL (${activeWsl}) · ` : ""}${connected || !hasWsl ? "已连接 · " : ""}${version ? `hc ${version}` : "hc version unknown"}${pendingRestart ? ` · Restart to switch to ${selectedWsl ?? "Windows"}` : ""}`;
     const restartBtn = div()
       .id("st-wsl-restart")
       .px(12)
@@ -958,7 +958,7 @@ export default class Settings extends View {
       .font_semibold()
       .hover((s) => s.opacity(0.9))
       .on_click(() => run("app.restart"))
-      .child("Restart");
+      .child("重启");
     const statusDot = div().w(7).h(7).rounded(4).bg(t.ansi2);
     const localControl = hasWsl
       ? h_flex()
@@ -969,17 +969,17 @@ export default class Settings extends View {
           .when(connected, (el) => el.child(statusDot))
       : statusDot;
     const rows = [
-      this.row(t, "This computer", localAbout, localControl).id("st-local-machine"),
+      this.row(t, "本机", localAbout, localControl).id("st-local-machine"),
       ...(hasWsl && this.wslListError ? [this.row(t, "WSL", this.wslListError, div())] : []),
       ...(this.machineList ?? []).map((m) => this.machineRow(t, m, version)),
     ];
     const footer = v_flex().w_full().min_h(52).px(16).py(12).gap(8).justify_center()
-      .when(this.machineList === null && !this.machineError, (el) => el.child(h_flex().gap(8).items_center().child(svg("mods/workspace-chrome/spinner.svg").size(12).text_color(t.working).spin(900)).child(div().text_size(12).text_color(t.muted).child("Reading machines…"))))
-      .when(this.machineList?.length === 0, (el) => el.child(div().text_size(12).text_color(t.muted).child("No other machines yet.")))
+      .when(this.machineList === null && !this.machineError, (el) => el.child(h_flex().gap(8).items_center().child(svg("mods/workspace-chrome/spinner.svg").size(12).text_color(t.working).spin(900)).child(div().text_size(12).text_color(t.muted).child("正在读取机器…"))))
+      .when(this.machineList?.length === 0, (el) => el.child(div().text_size(12).text_color(t.muted).child("还没有其他机器。")))
       .when(Boolean(this.machineError), (el) => el.child(div().text_size(12).text_color(t.blocked).child(this.machineError)))
       .when(Boolean(this.machineNotice), (el) => el.child(div().text_size(12).text_color(t.ansi2).child(this.machineNotice)))
-      .child(h_flex().child(this.button(t, "st-m-add", "Add a machine", () => run("mod.open", { name: "machine-add" }))));
-    return this.group(t, "Machines", [...rows, footer], "Your computers, reached over ssh. Their terminals keep running when you disconnect.");
+      .child(h_flex().child(this.button(t, "st-m-add", "添加机器", () => run("mod.open", { name: "machine-add" }))));
+    return this.group(t, "机器", [...rows, footer], "你的其他电脑，通过 ssh 连接。断开后它们的终端继续跑。");
   }
 
   // Alerts ---------------------------------------------------------------
@@ -987,17 +987,17 @@ export default class Settings extends View {
   alerts(t) {
     const sounds = this.person.sounds ?? {};
     const on = sounds.enabled !== false;
-    const file = (f) => (f ? f.split(/[\\/]/).pop() : "viiv's sound");
-    return this.group(t, "Sounds", [
+    const file = (f) => (f ? f.split(/[\\/]/).pop() : "viiv 的声音");
+    return this.group(t, "声音", [
       this.row(
           t,
-          "Play sounds",
-          "When an agent needs you, and when one finishes while you're not looking. A note shows in the corner either way.",
+          "播放声音",
+          "agent 需要你时，以及它在你没看时完成时。两种情况都会在角落提示。",
           this.toggle(t, "st-sounds", on, (_e, cx) => this.change((p) => (p.sounds = { ...(p.sounds ?? {}), enabled: !on }), cx)),
       ),
-      this.row(t, "An agent needs you", file(sounds.blocked), this.button(t, "st-play-blocked", "Play", () => playSound("blocked"))),
-      this.row(t, "An agent finished", file(sounds.done), this.button(t, "st-play-done", "Play", () => playSound("done"))),
-    ], "Want your own sounds? Ask your agent to set sounds.done and sounds.blocked in settings.json to an MP3.");
+      this.row(t, "有 agent 需要你", file(sounds.blocked), this.button(t, "st-play-blocked", "播放", () => playSound("blocked"))),
+      this.row(t, "有 agent 完成了", file(sounds.done), this.button(t, "st-play-done", "播放", () => playSound("done"))),
+    ], "想用自己的声音？让你的 agent 把 settings.json 里的 sounds.done 和 sounds.blocked 设成 MP3。");
   }
 
   // Updates --------------------------------------------------------------
@@ -1008,21 +1008,21 @@ export default class Settings extends View {
       const d = new Date(secs * 1000);
       return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
     };
-    const checked = u.checked ? ` Checked at ${at(u.checked)}.` : "";
-    const result = u.checking ? "Checking\u2026" : u.checked
-      ? `Up to date.${checked}`
-      : "No successful check. Check your connection and try again.";
-    // Pressed: "Checking\u2026" while it looks, then "Up to date" for a moment
+    const checked = u.checked ? ` 检查于 ${at(u.checked)}。` : "";
+    const result = u.checking ? "检查中…" : u.checked
+      ? `已是最新。${checked}`
+      : "没有成功检查过。检查网络后重试。";
+    // Pressed: "检查中…" while it looks, then "已是最新" for a moment
     // (a find changes the row instead). One per row: an element shows once.
     const asked = this.asked && Date.now() - this.asked < 3000;
     const check = (id) =>
       !u.checks
         ? null
         : u.checking && this.asked
-          ? div().px(12).py(5).text_size(13).text_color(t.dim).child("Checking\u2026")
+          ? div().px(12).py(5).text_size(13).text_color(t.dim).child("检查中…")
           : asked && u.checked && !u.checking
-            ? div().px(12).py(5).text_size(13).text_color(t.ansi2).child("\u2713 Up to date")
-            : this.button(t, id, "Check now", (_e, cx) => {
+            ? div().px(12).py(5).text_size(13).text_color(t.ansi2).child("\u2713 已是最新")
+            : this.button(t, id, "立即检查", (_e, cx) => {
                 this.asked = Date.now();
                 run("app.check_updates");
                 cx.notify();
@@ -1030,31 +1030,31 @@ export default class Settings extends View {
     const primary = (id, label, f) =>
       div().id(id).px(12).py(5).rounded(7).cursor_pointer().bg(t.accent).text_color(t.accent_foreground).text_size(13).font_semibold().hover((s) => s.opacity(0.9)).on_click(f).child(label);
     const app = !u.app.updates
-      ? ["A build from source: it updates with git, not here.", null]
+      ? ["源码构建：用 git 更新，不在这里。", null]
       : u.app.ready
-        ? [`${u.app.ready} is ready. Restart to switch now; it also switches when you quit.`, primary("st-app-update", "Restart to update", () => run("app.update"))]
+        ? [`${u.app.ready} 已就绪。重启即可切换；退出时也会切换。`, primary("st-app-update", "重启以更新", () => run("app.update"))]
         : [result, check("st-check-app")];
     const c = u.core;
     const core = c.managed
       ? [`Managed by ${c.managed}: update it there.${c.ready ? ` ${c.ready} is available.` : ""}`, u.checks ? check("st-check-core") : null]
       : c.updating
-        ? ["Updating\u2026 your terminals keep running.", null]
+        ? ["更新中…终端不受影响。", null]
         : c.error
-          ? [`The update failed: ${c.error}`, primary("st-core-retry", "Try again", () => run("app.update_core"))]
+          ? [`更新失败：${c.error}`, primary("st-core-retry", "重试", () => run("app.update_core"))]
           : c.ready
-            ? [`${c.ready} is ready. Your terminals keep running through it.`, primary("st-core-update", "Update herdr-core", () => run("app.update_core"))]
+            ? [`${c.ready} 已就绪，终端会继续跑。`, primary("st-core-update", "更新 herdr-core", () => run("app.update_core"))]
             : u.checks
               ? [result, check("st-check-core")]
-              : ["Not checked: a build from source looks for no updates.", null];
+              : ["未检查：源码构建不查找更新。", null];
     return v_flex().w_full().gap(26)
       .child(this.group(t, "viiv", [
         this.row(t, `viiv ${u.app.version}`, app[0], h_flex().max_w_full().flex_wrap().gap(8)
-          .child(this.button(t, "st-whats-new", "What's new", () => { closeOverlay(props()?.overlay); run("app.whats_new"); }))
+          .child(this.button(t, "st-whats-new", "更新内容", () => { closeOverlay(props()?.overlay); run("app.whats_new"); }))
           .when(Boolean(app[1]), (el) => el.child(app[1]))),
       ]))
       .child(this.group(t, "herdr-core", [
         this.row(t, `herdr-core ${c.version ?? ""}`, core[0], core[1] ?? div()),
-      ], "viiv looks for both every hour and tells you in the corner. herdr-core runs your terminals, so they keep running through its updates."));
+      ], "viiv 每小时检查两者并在角落提示。herdr-core 负责运行你的终端, so they keep running through its updates."));
   }
 
 
@@ -1089,12 +1089,12 @@ export default class Settings extends View {
     const s = telemetry();
     const on = s ? s.setting : this.person.telemetry !== false;
     const at = (secs) => new Date(secs * 1000).toLocaleString();
-    const why = s?.off_because ? `Off for now: ${s.off_because} is set where viiv started.` : null;
+    const why = s?.off_because ? `暂时关闭：viiv 启动的地方设了 ${s.off_because}。` : null;
     const rows = [
       this.row(
           t,
-          "Share anonymous usage data",
-          why ?? "Once a day: which agents and features you use, how many spaces and tabs, your system and viiv's version. Never what's in your terminals, never names of files, folders or projects.",
+          "分享匿名使用数据",
+          why ?? "每天一次：你用了哪些 agent 和功能、开了多少空间和标签、你的系统和 viiv 版本。绝不含终端内容，绝不含文件、文件夹或项目名。",
           this.toggle(t, "st-telemetry", on, (_e, cx) =>
             this.change((p) => {
               if (on) p.telemetry = false;
@@ -1104,20 +1104,20 @@ export default class Settings extends View {
       ),
       this.row(
           t,
-          "What we send",
-          s && !s.sends ? "This build never sends: it's built from source. You can still see what a release would send." : "Exactly what leaves your computer, word for word.",
-          this.button(t, "st-telemetry-show", this.showData ? "Hide" : "Show", (_e, cx) => {
+          "我们发送什么",
+          s && !s.sends ? "这个构建从不发送：它是源码构建。你仍可以看正式版会发什么。" : "离开你电脑的内容，一字不差。",
+          this.button(t, "st-telemetry-show", this.showData ? "隐藏" : "显示", (_e, cx) => {
             this.showData = !this.showData;
             cx.notify();
           }),
       ),
     ];
-    if (!this.showData) return this.group(t, "Usage data", rows);
-    if (!s?.enabled) return this.group(t, "Usage data", rows, "Nothing is collected or sent while it's off.");
-    rows.push(...s.queued.map((r, i) => this.report(t, `st-tq-${i}`, `Waiting to send: ${r.day}`, "Sent as is, soon.", r)));
-    if (s.draft) rows.push(this.report(t, "st-td", "Today so far", "A draft: it changes until the day ends (UTC), then goes out once.", s.draft));
-    if (s.last_sent) rows.push(this.report(t, "st-tl", `Last sent: ${s.last_sent.report.day}`, `Sent ${at(s.last_sent.at)}.`, s.last_sent.report));
-    return this.group(t, "Usage data", rows);
+    if (!this.showData) return this.group(t, "使用数据", rows);
+    if (!s?.enabled) return this.group(t, "使用数据", rows, "关闭时什么都不收集、不发送。");
+    rows.push(...s.queued.map((r, i) => this.report(t, `st-tq-${i}`, `等待发送：${r.day}`, "即将按原样发送。", r)));
+    if (s.draft) rows.push(this.report(t, "st-td", "今天至今", "草稿：当天（UTC）结束前都可以改，之后发送一次。", s.draft));
+    if (s.last_sent) rows.push(this.report(t, "st-tl", `上次发送：${s.last_sent.report.day}`, `已于 ${at(s.last_sent.at)} 发送。`, s.last_sent.report));
+    return this.group(t, "使用数据", rows);
   }
 
   // ----------------------------------------------------------------------
@@ -1133,7 +1133,7 @@ export default class Settings extends View {
       .min_h_full()
       .p(10)
       .gap(2)
-      .child(div().px(10).pt(6).pb(12).text_size(16).font_semibold().text_color(t.foreground).child("Settings"))
+      .child(div().px(10).pt(6).pb(12).text_size(16).font_semibold().text_color(t.foreground).child("设置"))
       .children(
         SECTIONS.map((s) => {
           const on = s.id === this.section;
@@ -1201,7 +1201,7 @@ export default class Settings extends View {
         .border_color(t.border)
         .overflow_y_scrollbar()
         .child(nav.child(div().flex_1()).child(
-          this.button(t, "st-feedback", "Send feedback", () => { closeOverlay(props()?.overlay); run("app.feedback"); }).whitespace_nowrap(),
+          this.button(t, "st-feedback", "发送反馈", () => { closeOverlay(props()?.overlay); run("app.feedback"); }).whitespace_nowrap(),
         )))
       .child(
         // A bar that always shows: the pages are taller than the dialog and
