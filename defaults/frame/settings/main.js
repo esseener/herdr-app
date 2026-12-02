@@ -690,7 +690,7 @@ export default class Settings extends View {
           h_flex()
             .gap(8)
             .items_center()
-            .child(this.button(t, "st-wallpaper", "选择图片…", () => this.pickWallpaper(cx)))
+            .child(this.button(t, "st-wallpaper", "选择图片…", () => run("app.wallpaper")))
             .when(Boolean(s.wallpaper), (el) => el.child(this.button(t, "st-wallpaper-clear", "清除", () => this.change((q) => { delete q.wallpaper; }, cx)))),
         ),
       ], "换图后立即生效；图片放 ~/.config/herdr-app/backgrounds/ 下，或选任意位置的图片。"))

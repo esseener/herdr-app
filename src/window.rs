@@ -3972,6 +3972,34 @@ impl AppWindow {
                 }
                 return;
             }
+            // viiv: 壁纸选择走 Rust 的文件对话框 —— 设置页的 JS 环境里
+            // pickFiles 拿不到窗口，点了没反应。
+            "app.wallpaper" => {
+                let picked = cx.prompt_for_paths(gpui::PathPromptOptions {
+                    files: true,
+                    directories: false,
+                    multiple: false,
+                    prompt: Some("选择壁纸图片".into()),
+                });
+                cx.spawn_in(window, async move |this, cx| {
+                    if let Ok(Ok(Some(paths))) = picked.await
+                        && let Some(path) = paths.first()
+                    {
+                        let path = path.to_string_lossy().to_string();
+                        if let Ok(mut person) = crate::settings::load_person() {
+                            person.wallpaper = Some(path);
+                            let _ = crate::settings::write_person(&person);
+                        }
+                        let _ = this.update_in(cx, |this, _window, cx| {
+                            let name = this.layout_name.clone();
+                            this.load_layout(&name);
+                            cx.notify();
+                        });
+                    }
+                })
+                .detach();
+                return;
+            }
             "app.check_updates" => crate::update::check_now(),
             "app.update_core" => {
                 if crate::update::core().ready.is_none() && crate::update::core().error.is_none() {
