@@ -43,6 +43,12 @@ fn main() {
     #[cfg(windows)]
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
         println!("cargo:rerun-if-changed=assets/icons/herdr-app.ico");
-        winresource::WindowsResource::new().set_icon("assets/icons/herdr-app.ico").compile().expect("cannot embed the icon");
+        winresource::WindowsResource::new()
+            .set_icon("assets/icons/herdr-app.ico")
+            .set("FileDescription", "Orz=3")
+            .set("ProductName", "Orz=3")
+            .set("CompanyName", "Orz=3")
+            .compile()
+            .expect("cannot embed the icon");
     }
 }
