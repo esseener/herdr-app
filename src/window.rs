@@ -6058,6 +6058,15 @@ fn program_of(report: &Value, argv: Option<&Value>) -> Value {
     crate::programs::of(app, &argv)
 }
 
+/// viiv: 壁纸文件（settings.json 的 wallpaper，相对 ~/.config/herdr-app 或绝对路径），
+/// 文件真的在才返回，避免路径写错时整窗空白。
+pub(crate) fn wallpaper_path() -> Option<std::path::PathBuf> {
+    let name = settings::get().wallpaper.clone()?;
+    let rel = mods::app_dir().join(&name);
+    let abs = std::path::PathBuf::from(&name);
+    [rel, abs].into_iter().find(|p| p.is_file())
+}
+
 fn apply_look(el: Div, n: &Node, focused: bool) -> Div {
     let mut el = el;
     let focus = n.focus.as_ref().filter(|_| focused);
@@ -6170,6 +6179,9 @@ impl Render for AppWindow {
             .size_full()
             .relative()
             .bg(background)
+            .when_some(wallpaper_path(), |d, path| {
+                d.child(img(path).absolute().top_0().left_0().size_full().object_fit(ObjectFit::Cover))
+            })
             .text_color(c("foreground"))
             .font_family(settings::get().ui_font_family.clone())
             .on_action(cx.listener(|this, a: &ShellAction, w, cx| {

@@ -421,6 +421,9 @@ pub struct Person {
     pub appearance: Appearance,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub theme: Option<crate::layout::ThemeChoice>,
+    /// viiv: 窗口背景壁纸图片，相对 ~/.config/herdr-app 或绝对路径。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wallpaper: Option<String>,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub colors: BTreeMap<String, String>,
     #[serde(skip_serializing_if = "serde_json::Value::is_null")]
@@ -487,6 +490,7 @@ impl Default for Person {
             option_as_alt: OptionAsAlt::Auto,
             appearance: Appearance::System,
             theme: None,
+            wallpaper: None,
             colors: BTreeMap::new(),
             layouts: serde_json::Value::Null,
         }
@@ -520,6 +524,8 @@ pub struct Settings {
     /// The layout's theme for each appearance (the same one twice when it names one).
     pub theme_light: String,
     pub theme_dark: String,
+    /// viiv: 窗口背景壁纸路径（相对 ~/.config/herdr-app 或绝对）。
+    pub wallpaper: Option<String>,
     /// Whether the window is dark now (the person's `appearance`, else the system's).
     pub dark: bool,
     /// Any theme color by name (see `theme()` in herdr.d.ts), `#rrggbb` or `#rrggbbaa`.
@@ -575,6 +581,7 @@ impl Default for Settings {
             theme: DEFAULT_DARK.into(),
             theme_light: DEFAULT_LIGHT.into(),
             theme_dark: DEFAULT_DARK.into(),
+            wallpaper: None,
             dark: true,
             colors: BTreeMap::new(),
             pane_scrollbars: true,
@@ -620,11 +627,12 @@ impl Settings {
             theme: if dark { theme_dark.clone() } else { theme_light.clone() },
             theme_light,
             theme_dark,
+            wallpaper: person.wallpaper.clone(),
             dark,
             colors,
             pane_scrollbars: person.pane_scrollbars,
             terminal_padding: look.terminal_padding.unwrap_or(d.terminal_padding),
-            terminal_opacity: look.terminal_opacity.unwrap_or(1.0).clamp(0.0, 1.0),
+            terminal_opacity: look.terminal_opacity.unwrap_or(if person.wallpaper.is_some() { 0.82 } else { 1.0 }).clamp(0.0, 1.0),
             sounds: person.sounds.clone(),
             clipboard_write: person.clipboard_write,
             copy_on_select: person.copy_on_select,
