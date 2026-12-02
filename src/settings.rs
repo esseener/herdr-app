@@ -760,8 +760,11 @@ pub fn theme_for_mods() -> Theme {
             if !BG_COLORS.contains(&k.as_str()) {
                 return (k, v);
             }
-            // viiv: 有壁纸时背景交给统一遮罩，mod 各层不许再叠黑。
+            // viiv: 有壁纸时背景交给统一遮罩；浮层（弹窗/输入框）保留 80% 磨砂。
             if get().wallpaper.is_some() {
+                if k == "popover" || k == "input" {
+                    return (k, "#0a0a0ccc".to_string());
+                }
                 return (k, "#00000000".to_string());
             }
             let Some(c) = parse_hex(&v) else {
@@ -789,8 +792,11 @@ pub fn color(name: &str) -> Hsla {
     if BG_COLORS.contains(&name) {
         let s = get();
         if s.wallpaper.is_some() {
-            // viiv: 有壁纸时，背景全部交给那层统一遮罩；各层自己不许再叠黑，
-            // 否则壁纸亮的地方一套、暗的地方一套，看起来是拼的。
+            // viiv: 有壁纸时，背景全部交给那层统一遮罩；但浮层（弹窗/输入框）
+            // 保留 80% 磨砂，才有一层"浮起来"的层次。
+            if matches!(name, "popover" | "input") {
+                return c.opacity(0.8);
+            }
             return c.opacity(0.0);
         }
         let o = s.ui_opacity;

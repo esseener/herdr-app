@@ -2,7 +2,7 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, panes, run, theme, home, openOverlay, window as win } from "herdr";
+import { spaces, panes, run, theme, home, openOverlay, window as win, pickFolder } from "herdr";
 
 // viiv: 颜色全部从主题取，不再硬编码 —— 这样 ui_opacity 和换肤都对标签栏生效。
 let C = {
@@ -106,6 +106,15 @@ function iconButton(id, icon, onClick) {
 }
 
 export default class TerminalsBar extends View {
+  // viiv: 选一个文件夹，直接当成新空间（工作区）打开。
+  async openFolder() {
+    let folder = null;
+    try {
+      folder = await pickFolder({ prompt: "打开文件夹" });
+    } catch {}
+    if (folder) run("space.new", { folder });
+  }
+
   render() {
     const t = theme();
     C = fromTheme(t);
@@ -185,6 +194,7 @@ export default class TerminalsBar extends View {
           .children(space.tabs.map(tab)),
       )
       .child(div().flex_1())
+      .child(iconButton("tm-open-folder", "folder-plus", () => this.openFolder()))
       .child(iconButton("tm-keys", "command", () => run("app.palette")))
       .child(iconButton("tm-new", "plus", () => run("tab.new", { space: space.id })))
       .when(Boolean(w.buttons), (el) =>

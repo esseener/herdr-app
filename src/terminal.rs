@@ -2281,7 +2281,11 @@ fn row_ops(row: &[vt::Cell], cell: Size<Pixels>, cursor: Option<usize>, window: 
         while x < row.len() && row[x].painted_bg() == Some(bg) && row[x].selection_bg.is_some() == selected {
             x += 1;
         }
-        ops.push(RowOp::Bg { from: start, to: x, color: hsla(bg).opacity(crate::settings::get().terminal_opacity), selected });
+        // viiv: 默认背景的单元格不画 —— 那层交给终端自己的背景色（已经带
+        // terminal_opacity），否则和遮罩叠三层，终端区会比别处黑一截。
+        let is_default = bg == vt::theme().bg;
+        let color = if is_default { hsla(bg).opacity(0.0) } else { hsla(bg) };
+        ops.push(RowOp::Bg { from: start, to: x, color, selected });
     }
     let mut x = 0;
     while x < row.len() {
