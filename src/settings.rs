@@ -552,6 +552,8 @@ pub struct Settings {
     pub cursor_blink: Option<bool>,
     /// viiv: agent 编排配置。
     pub agents: serde_json::Value,
+    /// viiv: 各 agent 程序的真实模型清单（启动时拉取/缓存）。
+    pub agent_models: serde_json::Value,
     /// Whether the window is dark now (the person's `appearance`, else the system's).
     pub dark: bool,
     /// Any theme color by name (see `theme()` in herdr.d.ts), `#rrggbb` or `#rrggbbaa`.
@@ -614,6 +616,7 @@ impl Default for Settings {
             cursor_style: None,
             cursor_blink: None,
             agents: serde_json::Value::Null,
+            agent_models: serde_json::Value::Null,
             dark: true,
             colors: BTreeMap::new(),
             pane_scrollbars: true,
@@ -664,6 +667,7 @@ impl Settings {
             cursor_style: person.cursor_style.clone(),
             cursor_blink: person.cursor_blink,
             agents: person.agents.clone().unwrap_or(serde_json::Value::Null),
+            agent_models: agent_models(),
             dark,
             colors,
             pane_scrollbars: person.pane_scrollbars,
@@ -1012,6 +1016,71 @@ pub fn zoom() -> f32 {
 /// A designed size in px, at the current zoom.
 pub fn z(v: f32) -> Pixels {
     px(v * zoom())
+}
+
+/// viiv: 各 agent 程序的真实模型清单。codex 读 magpie 的模型目录，omp 跑 `omp models --json`；
+/// 结果缓存一小时，避免每次启动都跑一遍 omp。
+fn agent_models() -> serde_json::Value {
+    let cache = crate::mods::app_dir().join("agent-models.json");
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    if let Ok(t) = std::fs::read_to_string(&cache) {
+        if let Ok(d) = serde_json::from_str::<serde_json::Value>(&t) {
+            let fresh = d.get("ts").and_then(|v| v.as_u64()).is_some_and(|ts| now.saturating_sub(ts) < 3600);
+            if fresh {
+                if let Some(models) = d.get("models") {
+                    return models.clone();
+                }
+            }
+        }
+    }
+    let mut out = serde_json::Map::new();
+    let home = std::env::var("USERPROFILE")
+        .or_else(|_| std::env::var("HOME"))
+        .unwrap_or_default();
+    // codex: ~/.codex/magpie-desktop-models.json 的 models[].slug
+    if let Ok(t) = std::fs::read_to_string(std::path::Path::new(&home).join(".codex/magpie-desktop-models.json")) {
+        if let Ok(d) = serde_json::from_str::<serde_json::Value>(&t) {
+            if let Some(ms) = d.get("models").and_then(|v| v.as_array()) {
+                let list: Vec<serde_json::Value> = ms
+                    .iter()
+                    .filter_map(|m| m.get("slug").and_then(|v| v.as_str()))
+                    .map(|s| serde_json::Value::String(s.to_owned()))
+                    .collect();
+                out.insert("codex".into(), serde_json::Value::Array(list));
+            }
+        }
+    }
+    // omp: `omp models --json` 的 models[].id
+    #[cfg(windows)]
+    let mut cmd = {
+        let mut c = std::process::Command::new("omp");
+        c.args(["models", "--json"]);
+        c
+    };
+    #[cfg(not(windows))]
+    let mut cmd = {
+        let mut c = std::process::Command::new("omp");
+        c.args(["models", "--json"]);
+        c
+    };
+    if let Ok(o) = cmd.output() {
+        if let Ok(d) = serde_json::from_slice::<serde_json::Value>(&o.stdout) {
+            if let Some(ms) = d.get("models").and_then(|v| v.as_array()) {
+                let list: Vec<serde_json::Value> = ms
+                    .iter()
+                    .filter_map(|m| m.get("id").and_then(|v| v.as_str()))
+                    .map(|s| serde_json::Value::String(s.to_owned()))
+                    .collect();
+                out.insert("omp".into(), serde_json::Value::Array(list));
+            }
+        }
+    }
+    let out = serde_json::Value::Object(out);
+    let _ = std::fs::write(&cache, serde_json::json!({ "ts": now, "models": out.clone() }).to_string());
+    out
 }
 
 /// viiv: 光标形状覆盖（block / bar / underline）。

@@ -684,10 +684,7 @@ export default class Settings extends View {
   agentList(t, role, kind, cx) {
     const cur = (settings().agents ?? {})[role] ?? {};
     const prog = cur.program || "codex";
-    const opts = kind === "program" ? AGENT_PROGRAMS : (this.modelCache[prog] ?? AGENT_MODELS[prog] ?? []);
-    if (kind === "model" && !this.modelCache[prog]) {
-      this.loadModels(prog).then(() => cx.notify());
-    }
+    const opts = kind === "program" ? AGENT_PROGRAMS : ((settings().agent_models ?? {})[prog] ?? AGENT_MODELS[prog] ?? []);
     const choose = (v) => {
       this.saveAgent(role, kind, v, cx);
       this.agentPicking = null;
