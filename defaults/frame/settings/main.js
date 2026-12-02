@@ -604,8 +604,9 @@ export default class Settings extends View {
       })
       .rounded(8)
       .border_1()
-      .border_color(t.border)
-      .bg(t.background)
+      .border_color("#ffffff26")
+      .bg("#0b0b0d")
+      .shadow_lg()
       // Let the child's native scroll run before stopping the page's wheel event.
       .on_scroll_wheel((_e, cx) => cx.stop_propagation())
       .child(
@@ -682,8 +683,9 @@ export default class Settings extends View {
       })
       .rounded(8)
       .border_1()
-      .border_color(t.border)
-      .bg(t.background)
+      .border_color("#ffffff26")
+      .bg("#0b0b0d")
+      .shadow_lg()
       .p(4)
       .children(opts.map((o, i) => item(`st-ag-${role}-${kind}-${i}`, o)));
   }
