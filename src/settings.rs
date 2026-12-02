@@ -396,6 +396,9 @@ pub struct Person {
     pub terminal_cell_width: f32,
     /// Wheel and trackpad scroll multiplier, 0.1..5.
     pub terminal_scroll_speed: f32,
+    /// viiv: 0..1，终端背景不透明度；有壁纸且没设时默认 0.82 让图透出来。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub terminal_opacity: Option<f32>,
     /// The panels' font (their sizes follow zoom).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ui_font: Option<String>,
@@ -481,6 +484,7 @@ impl Default for Person {
             terminal_line_height: 1.0,
             terminal_cell_width: 1.0,
             terminal_scroll_speed: 1.0,
+            terminal_opacity: None,
             ui_font: None,
             telemetry: true,
             clipboard_write: true,
@@ -632,7 +636,11 @@ impl Settings {
             colors,
             pane_scrollbars: person.pane_scrollbars,
             terminal_padding: look.terminal_padding.unwrap_or(d.terminal_padding),
-            terminal_opacity: look.terminal_opacity.unwrap_or(if person.wallpaper.is_some() { 0.82 } else { 1.0 }).clamp(0.0, 1.0),
+            terminal_opacity: look
+                .terminal_opacity
+                .or(person.terminal_opacity)
+                .unwrap_or(if person.wallpaper.is_some() { 0.82 } else { 1.0 })
+                .clamp(0.0, 1.0),
             sounds: person.sounds.clone(),
             clipboard_write: person.clipboard_write,
             copy_on_select: person.copy_on_select,

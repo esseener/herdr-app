@@ -2281,7 +2281,7 @@ fn row_ops(row: &[vt::Cell], cell: Size<Pixels>, cursor: Option<usize>, window: 
         while x < row.len() && row[x].painted_bg() == Some(bg) && row[x].selection_bg.is_some() == selected {
             x += 1;
         }
-        ops.push(RowOp::Bg { from: start, to: x, color: hsla(bg), selected });
+        ops.push(RowOp::Bg { from: start, to: x, color: hsla(bg).opacity(crate::settings::get().terminal_opacity), selected });
     }
     let mut x = 0;
     while x < row.len() {
@@ -2964,10 +2964,8 @@ impl Render for TerminalView {
             .relative()
             // Below 1, the layout's background shows through (cells a program colors stay solid).
             .bg(hsla(vt::theme().bg).opacity(crate::settings::get().terminal_opacity))
-            // viiv: 终端背景壁纸，压在背景色之上、文字之下。
-            .when_some(crate::window::wallpaper_path(), |d, p| {
-                d.child(img(p).absolute().top_0().left_0().size_full().object_fit(ObjectFit::Cover))
-            })
+            // viiv: 壁纸由窗口根节点统一绘制（整窗一张图），这里只靠背景透明度透出，
+            // 避免终端区与侧栏各自缩放、图案对不上。
             .on_action(cx.listener(|this, a: &herdr_shell::action::ShellAction, window, cx| {
                 if this.find_field_focused(window, cx) {
                     let action: Option<Box<dyn gpui::Action>> = match a.id() {

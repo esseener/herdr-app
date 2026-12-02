@@ -346,7 +346,7 @@
                     "tab": "active",
                     "pane": {
                       "gap": 1,
-                      "background": "background",
+                      "background": "canvas",
                       "border": {
                         "width": 1,
                         "color": "background"
