@@ -15,7 +15,7 @@ const SECTIONS = [
   { id: "privacy", title: "隐私", icon: "shield" },
 ];
 
-const LOOKS = { main: "viiv", terminals: "终端", win98: "viiv 98" };
+const LOOKS = { main: "Herdr", terminals: "终端", win98: "Herdr 98" };
 const APPEARANCES = [
   [null, "跟随系统"],
   ["light", "亮色"],
@@ -603,7 +603,7 @@ export default class Settings extends View {
       );
   }
 
-  // viiv: 选一张图当整窗壁纸，写进 settings.json 的 wallpaper，并立即重载布局。
+  // Herdr: 选一张图当整窗壁纸，写进 settings.json 的 wallpaper，并立即重载布局。
   async pickWallpaper(cx) {
     let paths = null;
     try {
@@ -998,7 +998,7 @@ export default class Settings extends View {
   alerts(t) {
     const sounds = this.person.sounds ?? {};
     const on = sounds.enabled !== false;
-    const file = (f) => (f ? f.split(/[\\/]/).pop() : "viiv 的声音");
+    const file = (f) => (f ? f.split(/[\\/]/).pop() : "Herdr 的声音");
     return this.group(t, "声音", [
       this.row(
           t,
@@ -1058,14 +1058,14 @@ export default class Settings extends View {
               ? [result, check("st-check-core")]
               : ["未检查：源码构建不查找更新。", null];
     return v_flex().w_full().gap(26)
-      .child(this.group(t, "viiv", [
-        this.row(t, `viiv ${u.app.version}`, app[0], h_flex().max_w_full().flex_wrap().gap(8)
+      .child(this.group(t, "Herdr", [
+        this.row(t, `Herdr ${u.app.version}`, app[0], h_flex().max_w_full().flex_wrap().gap(8)
           .child(this.button(t, "st-whats-new", "更新内容", () => { closeOverlay(props()?.overlay); run("app.whats_new"); }))
           .when(Boolean(app[1]), (el) => el.child(app[1]))),
       ]))
       .child(this.group(t, "herdr-core", [
         this.row(t, `herdr-core ${c.version ?? ""}`, core[0], core[1] ?? div()),
-      ], "viiv 每小时检查两者并在角落提示。herdr-core 负责运行你的终端, so they keep running through its updates."));
+      ], "Herdr 每小时检查两者并在角落提示。herdr-core 负责运行你的终端, so they keep running through its updates."));
   }
 
 
@@ -1100,12 +1100,12 @@ export default class Settings extends View {
     const s = telemetry();
     const on = s ? s.setting : this.person.telemetry !== false;
     const at = (secs) => new Date(secs * 1000).toLocaleString();
-    const why = s?.off_because ? `暂时关闭：viiv 启动的地方设了 ${s.off_because}。` : null;
+    const why = s?.off_because ? `暂时关闭：Herdr 启动的地方设了 ${s.off_because}。` : null;
     const rows = [
       this.row(
           t,
           "分享匿名使用数据",
-          why ?? "每天一次：你用了哪些 agent 和功能、开了多少空间和标签、你的系统和 viiv 版本。绝不含终端内容，绝不含文件、文件夹或项目名。",
+          why ?? "每天一次：你用了哪些 agent 和功能、开了多少空间和标签、你的系统和 Herdr 版本。绝不含终端内容，绝不含文件、文件夹或项目名。",
           this.toggle(t, "st-telemetry", on, (_e, cx) =>
             this.change((p) => {
               if (on) p.telemetry = false;

@@ -535,7 +535,7 @@ export default class Spaces extends View {
       .child(div().absolute().right(5).text_color(tone(t, w.status)).child(glyph(w.status))));
   }
 
-  // viiv: 选一个文件夹，直接当成新空间打开。
+  // Herdr: 选一个文件夹，直接当成新空间打开。
   async openFolder() {
     let folder = null;
     try {

@@ -47,7 +47,7 @@ function items(p, git) {
         ...(term
           ? [
               toProgram
-                ? ["使用 viiv 右键菜单", "terminal.right_click", { terminal: term.address, to: "menu" }]
+                ? ["使用 Herdr 右键菜单", "terminal.right_click", { terminal: term.address, to: "menu" }]
                 : ["右键交给终端程序", "terminal.right_click", { terminal: term.address, to: "program" }],
             ]
           : []),

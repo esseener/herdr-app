@@ -4,7 +4,7 @@ import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { spaces, panes, run, theme, home, openOverlay, window as win, pickFolder } from "herdr";
 
-// viiv: 颜色全部从主题取，不再硬编码 —— 这样 ui_opacity 和换肤都对标签栏生效。
+// Herdr: 颜色全部从主题取，不再硬编码 —— 这样 ui_opacity 和换肤都对标签栏生效。
 let C = {
   tray: "#1d1f22",
   // The shown tab stands out; a hovered one only hints, so the two never look alike.
@@ -42,27 +42,25 @@ function lead(all, id) {
   return mine.find((p) => p.focused) ?? mine.find((p) => p.program?.agent) ?? mine[0];
 }
 
-// The program's tile from the app's table: its color, its glyph (or logo) on it.
+// The program's tile from the app's table. Herdr: 缩小、去底色（透明），只留图标。
 function tile(t, p) {
   const g = p?.program;
   const dot = p?.status && p.status !== "idle" ? t[p.status] : null;
   return div()
     .relative()
     .flex_none()
-    .w(26)
-    .h(26)
-    .rounded(7)
-    .border_1()
-    .border_color("#ffffff14")
-    .bg(g?.tile ?? C.chip)
+    .w(18)
+    .h(18)
+    .rounded(4)
+    .bg("#00000000")
     .flex()
     .items_center()
     .justify_center()
     .when(Boolean(g?.icon), (el) =>
-      el.child(g.tint ? svg(g.icon).size(15).text_color(g.color ?? C.text) : image(g.icon).w(15).h(15)),
+      el.child(g.tint ? svg(g.icon).size(12).text_color(g.color ?? C.text) : image(g.icon).w(12).h(12)),
     )
     .when(Boolean(dot), (el) =>
-      el.child(div().absolute().top(-4).right(-4).w(11).h(11).rounded_full().border_2().border_color(C.tray).bg(dot)),
+      el.child(div().absolute().top(-3).right(-3).w(8).h(8).rounded_full().bg(dot)),
     );
 }
 
@@ -106,7 +104,7 @@ function iconButton(id, icon, onClick) {
 }
 
 export default class TerminalsBar extends View {
-  // viiv: 选一个文件夹，直接当成新空间（工作区）打开。
+  // Herdr: 选一个文件夹，直接当成新空间（工作区）打开。
   async openFolder() {
     let folder = null;
     try {
@@ -179,8 +177,7 @@ export default class TerminalsBar extends View {
           .text_color(C.dim)
           .hover((s) => s.text_color(C.text))
           .on_click(() => openOverlay({ mod: "picker", kind: "popup", at: "top", offset: 40, width: 640, height: 0.8 }))
-          .child(svg("mods/terminals-bar/stack.svg").size(15))
-          .child(div().max_w(160).truncate().text_color(C.text).child(space.name)),
+          .child(svg("mods/terminals-bar/stack.svg").size(15)),
       )
       .child(
         h_flex()

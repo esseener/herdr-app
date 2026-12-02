@@ -1213,7 +1213,7 @@ impl AppWindow {
             fill_ids(&mut chrome, &mut self.model);
         }
         self.file_chrome = chrome.clone();
-        // viiv: project_options 以 file_chrome 为底重建树，壁纸也要写进它，
+        // Herdr: project_options 以 file_chrome 为底重建树，壁纸也要写进它，
         // 否则投影出来又被换回纯色背景。
         if let Some(w) = crate::settings::load_person().ok().and_then(|p| p.wallpaper) {
             self.file_chrome.background = Some(crate::layout::Background::Image {
@@ -1229,7 +1229,7 @@ impl AppWindow {
         }
         self.picked_theme = state.theme.clone();
         state.apply(&mut chrome);
-        // viiv: settings 里有壁纸就覆盖根节点背景 —— 布局的 image 让位给
+        // Herdr: settings 里有壁纸就覆盖根节点背景 —— 布局的 image 让位给
         // settings.wallpaper，这样换图只改一处。放在 state.apply 之后，
         // 否则保存的布局状态会把背景改回去。
         if let Some(w) = crate::settings::load_person().ok().and_then(|p| p.wallpaper) {
@@ -3972,7 +3972,7 @@ impl AppWindow {
                 }
                 return;
             }
-            // viiv: 壁纸选择走 Rust 的文件对话框 —— 设置页的 JS 环境里
+            // Herdr: 壁纸选择走 Rust 的文件对话框 —— 设置页的 JS 环境里
             // pickFiles 拿不到窗口，点了没反应。
             "app.wallpaper" => {
                 let picked = cx.prompt_for_paths(gpui::PathPromptOptions {
@@ -4458,7 +4458,7 @@ impl AppWindow {
             Request::Run { name, args } => self.run(&name, args, window, cx),
             Request::OpenOverlay { id, spec } => self.open_overlay(id, spec, window, cx),
             Request::CloseOverlay { id } => self.close_overlay(&id, window, cx),
-            Request::SetWindowTitle(title) => window.set_window_title(title.as_deref().unwrap_or("viiv")),
+            Request::SetWindowTitle(title) => window.set_window_title(title.as_deref().unwrap_or("Herdr")),
             Request::SetBadge(text) => crate::badge::set(text.as_deref()),
             Request::Refresh => self.refresh_mods(cx),
             Request::Control { cmd, reply } => {
@@ -6103,7 +6103,7 @@ fn program_of(report: &Value, argv: Option<&Value>) -> Value {
     crate::programs::of(app, &argv)
 }
 
-/// viiv: 壁纸文件（settings.json 的 wallpaper，相对 ~/.config/herdr-app 或绝对路径），
+/// Herdr: 壁纸文件（settings.json 的 wallpaper，相对 ~/.config/herdr-app 或绝对路径），
 /// 文件真的在才返回，避免路径写错时整窗空白。
 pub(crate) fn wallpaper_path() -> Option<std::path::PathBuf> {
     let name = settings::get().wallpaper.clone()?;
@@ -6144,7 +6144,7 @@ fn paint(el: Div, bg: &Paint) -> Div {
                 Fit::Cover => ObjectFit::Cover,
                 Fit::Contain => ObjectFit::Contain,
             };
-            // viiv: 壁纸 + 一整层统一遮罩（ui_opacity）。UI 各层背景在 color()
+            // Herdr: 壁纸 + 一整层统一遮罩（ui_opacity）。UI 各层背景在 color()
             // 里已变透明，所以全窗只有这一层黑，亮处暗处完全一致。
             let mask = gpui::hsla(0.0, 0.0, 0.04, crate::settings::get().ui_opacity);
             el.child(img(mods::app_dir().join(image)).absolute().top_0().left_0().size_full().object_fit(fit))

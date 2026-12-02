@@ -309,7 +309,7 @@ export default class MachineAdd extends View {
           .text_size(12.8)
           .line_height("19px")
           .text_color(t.muted)
-          .child("VPS、Mac mini、家里那台机器：viiv 通过 ssh 连它，笔记本休眠时那边的 agent 继续跑。"),
+          .child("VPS、Mac mini、家里那台机器：Herdr 通过 ssh 连它，笔记本休眠时那边的 agent 继续跑。"),
       )
       .child(div().pt(16).pb(6).text_size(11.5).font_medium().text_color(t.dim).child(hosts.length ? "来自你的 ssh 配置" : "你的 ssh 配置里没有主机"))
       .child(
