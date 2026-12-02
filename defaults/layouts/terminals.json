@@ -27,10 +27,10 @@
     "fit": "cover"
   },
   "padding": [
-    6,
-    6
+    0,
+    0
   ],
-  "gap": 8,
+  "gap": 0,
   "children": [
     {
       "id": "tabs",
@@ -57,15 +57,15 @@
           },
           "background": "#00000000",
           "border": {
-            "width": 1,
-            "color": "#24272b"
+            "width": 0,
+            "color": "#00000000"
           },
           "focus": {
-            "width": 1,
-            "color": "#33363b"
+            "width": 0,
+            "color": "#00000000"
           },
-          "radius": 12,
-          "gap": 8,
+          "radius": 0,
+          "gap": 0,
           "lone": true
         }
       }

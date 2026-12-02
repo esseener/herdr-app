@@ -19,12 +19,12 @@ let C = {
 
 function fromTheme(t) {
   return {
-    tray: t.canvas,
-    tab: t.raised,
-    tabEdge: t.border,
+    tray: "#00000000",        // viiv: 标签栏透明，壁纸直接透
+    tab: "#00000000",         // 标签底透明
+    tabEdge: "#00000000",
     hover: t.hover,
-    edge: t.border,
-    chip: t.surface,
+    edge: "#00000000",
+    chip: "#00000000",        // 按钮底透明
     text: t.foreground,
     dim: t.dim,
   };
@@ -138,8 +138,8 @@ export default class TerminalsBar extends View {
         .border_1()
         .cursor_pointer()
         .text_size(13)
-        .when(c.active, (el) => el.bg(C.tab).border_color(C.tabEdge))
-        .when(!c.active, (el) => el.border_color("#00000000").hover((s) => s.bg(C.hover)))
+        .when(c.active, (el) => el.text_color(C.text))
+        .when(!c.active, (el) => el.text_color("#8b8fa3").hover((s) => s.bg(C.hover).text_color(C.text)))
         .on_click(() => run("tab.select", { id: c.id }))
         .on_mouse_down("right", () =>
           openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "tab", target: { id: c.id, space: space.id } } }),
@@ -150,7 +150,7 @@ export default class TerminalsBar extends View {
             .min_w(0)
             .gap(6)
             .truncate()
-            .child(div().flex_none().text_color(c.active ? C.text : "#c4c6ca").child(c.name))
+            .child(div().flex_none().text_color(c.active ? C.text : "#c4c6ca").child((c.name || "").split(/[\\/]/).filter(Boolean).pop() || c.name))
             .when(Boolean(where), (el) => el.child(div().truncate().text_color(C.dim).child(where))),
         );
     };
