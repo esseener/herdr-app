@@ -1212,6 +1212,14 @@ impl AppWindow {
         } else {
             fill_ids(&mut chrome, &mut self.model);
         }
+        // viiv: settings 里有壁纸就覆盖根节点背景 —— 布局的 image 让位给
+        // settings.wallpaper，这样换图只改一处。
+        if let Some(w) = crate::settings::get().wallpaper.clone() {
+            chrome.background = Some(crate::layout::Background::Image {
+                image: w,
+                fit: crate::layout::Fit::Cover,
+            });
+        }
         self.file_chrome = chrome.clone();
         let mut state = read_state(name);
         if self.layout_file_ok {

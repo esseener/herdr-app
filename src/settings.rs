@@ -399,6 +399,9 @@ pub struct Person {
     /// viiv: 0..1，终端背景不透明度；有壁纸且没设时默认 0.82 让图透出来。
     #[serde(skip_serializing_if = "Option::is_none")]
     pub terminal_opacity: Option<f32>,
+    /// viiv: 0..1，界面各层（侧栏/标签栏/面板/状态栏）统一不透明度；有壁纸且没设时 0.55。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ui_opacity: Option<f32>,
     /// The panels' font (their sizes follow zoom).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ui_font: Option<String>,
@@ -485,6 +488,7 @@ impl Default for Person {
             terminal_cell_width: 1.0,
             terminal_scroll_speed: 1.0,
             terminal_opacity: None,
+            ui_opacity: None,
             ui_font: None,
             telemetry: true,
             clipboard_write: true,
@@ -539,7 +543,10 @@ pub struct Settings {
     /// Space between a terminal's edge and its text, in px: [x, y].
     pub terminal_padding: [f32; 2],
     /// 0..1: below 1, what's behind a terminal shows through.
+    /// viiv: 终端背景不透明度；有壁纸时默认 0.82。
     pub terminal_opacity: f32,
+    /// viiv: 界面各层统一不透明度（侧栏/标签栏/面板/状态栏/边框底）。
+    pub ui_opacity: f32,
     pub clipboard_write: bool,
     pub copy_on_select: bool,
     pub minimum_contrast: f32,
@@ -591,6 +598,7 @@ impl Default for Settings {
             pane_scrollbars: true,
             terminal_padding: [10.0, 6.0],
             terminal_opacity: 1.0,
+            ui_opacity: 1.0,
             clipboard_write: true,
             copy_on_select: true,
             minimum_contrast: 1.0,
@@ -640,6 +648,10 @@ impl Settings {
                 .terminal_opacity
                 .or(person.terminal_opacity)
                 .unwrap_or(if person.wallpaper.is_some() { 0.82 } else { 1.0 })
+                .clamp(0.0, 1.0),
+            ui_opacity: person
+                .ui_opacity
+                .unwrap_or(if person.wallpaper.is_some() { 0.55 } else { 1.0 })
                 .clamp(0.0, 1.0),
             sounds: person.sounds.clone(),
             clipboard_write: person.clipboard_write,
@@ -729,9 +741,54 @@ pub fn theme() -> Rc<Theme> {
 
 const MISSING_COLOR: Hsla = gpui::hsla(0.83, 1.0, 0.5, 1.0);
 
+/// viiv: 这些是背景层颜色，统一乘 ui_opacity 让壁纸透出来；文字类不动。
+const BG_COLORS: &[&str] = &[
+    "background", "canvas", "chrome", "surface", "raised", "hover", "selected", "popover",
+    "input", "scrollbar",
+];
+
+/// viiv: 给 mod 用的主题表 —— 侧栏/标签栏/状态栏都是 mod 画的，背景层颜色在
+/// 这里统一乘 ui_opacity，才和 Rust 侧（color()）一致。
+pub fn theme_for_mods() -> Theme {
+    let t = (*theme()).clone();
+    let o = get().ui_opacity;
+    if o >= 1.0 {
+        return t;
+    }
+    t.into_iter()
+        .map(|(k, v)| {
+            if !BG_COLORS.contains(&k.as_str()) {
+                return (k, v);
+            }
+            let Some(c) = parse_hex(&v) else {
+                return (k, v);
+            };
+            let r: Rgba = c.into();
+            let a = (r.a * o).clamp(0.0, 1.0);
+            (
+                k,
+                format!(
+                    "#{:02x}{:02x}{:02x}{:02x}",
+                    (r.r * 255.0).round() as u8,
+                    (r.g * 255.0).round() as u8,
+                    (r.b * 255.0).round() as u8,
+                    (a * 255.0).round() as u8
+                ),
+            )
+        })
+        .collect()
+}
+
 /// A theme color as GPUI paint (magenta if missing, so mistakes show).
 pub fn color(name: &str) -> Hsla {
-    theme().get(name).and_then(|v| parse_hex(v)).unwrap_or(MISSING_COLOR)
+    let c = theme().get(name).and_then(|v| parse_hex(v)).unwrap_or(MISSING_COLOR);
+    if BG_COLORS.contains(&name) {
+        let o = get().ui_opacity;
+        if o < 1.0 {
+            return c.opacity(c.a * o);
+        }
+    }
+    c
 }
 
 /// A theme color name, or a literal `#rrggbb[aa]`.
