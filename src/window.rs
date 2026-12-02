@@ -6116,7 +6116,11 @@ fn paint(el: Div, bg: &Paint) -> Div {
                 Fit::Cover => ObjectFit::Cover,
                 Fit::Contain => ObjectFit::Contain,
             };
+            // viiv: 壁纸 + 一整层统一遮罩（ui_opacity）。UI 各层背景在 color()
+            // 里已变透明，所以全窗只有这一层黑，亮处暗处完全一致。
+            let mask = gpui::hsla(0.0, 0.0, 0.04, crate::settings::get().ui_opacity);
             el.child(img(mods::app_dir().join(image)).absolute().top_0().left_0().size_full().object_fit(fit))
+                .child(div().absolute().top_0().left_0().size_full().bg(mask))
         }
     }
 }

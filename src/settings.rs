@@ -760,6 +760,10 @@ pub fn theme_for_mods() -> Theme {
             if !BG_COLORS.contains(&k.as_str()) {
                 return (k, v);
             }
+            // viiv: 有壁纸时背景交给统一遮罩，mod 各层不许再叠黑。
+            if get().wallpaper.is_some() {
+                return (k, "#00000000".to_string());
+            }
             let Some(c) = parse_hex(&v) else {
                 return (k, v);
             };
@@ -783,7 +787,13 @@ pub fn theme_for_mods() -> Theme {
 pub fn color(name: &str) -> Hsla {
     let c = theme().get(name).and_then(|v| parse_hex(v)).unwrap_or(MISSING_COLOR);
     if BG_COLORS.contains(&name) {
-        let o = get().ui_opacity;
+        let s = get();
+        if s.wallpaper.is_some() {
+            // viiv: 有壁纸时，背景全部交给那层统一遮罩；各层自己不许再叠黑，
+            // 否则壁纸亮的地方一套、暗的地方一套，看起来是拼的。
+            return c.opacity(0.0);
+        }
+        let o = s.ui_opacity;
         if o < 1.0 {
             return c.opacity(c.a * o);
         }
