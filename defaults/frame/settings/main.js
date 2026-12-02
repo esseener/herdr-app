@@ -34,6 +34,18 @@ export default class Settings extends View {
     this.filter = "";
     this.fontInput = InputState.new({ placeholder: "输入以搜索字体" });
     this.fontInput.on("change", (_e, cx) => { this.filter = this.fontInput.value(); cx.notify(); });
+    // viiv: Agent 编排（规划者/执行者/评审者 + 模型）
+    this.agentInputs = {};
+    for (const role of ["planner", "executor", "reviewer"]) {
+      const cfg = (settings().agents ?? {})[role] ?? {};
+      const prog = InputState.new({ placeholder: role === "executor" ? "omp" : "codex" });
+      const model = InputState.new({ placeholder: "模型名（留空=程序默认）" });
+      prog.set_value(cfg.program ?? "");
+      model.set_value(cfg.model ?? "");
+      prog.on("change", (_e, cx) => this.saveAgent(role, "program", prog.value(), cx));
+      model.on("change", (_e, cx) => this.saveAgent(role, "model", model.value(), cx));
+      this.agentInputs[role] = { program: prog, model };
+    }
     this.renameInput = InputState.new();
     this.renameInput.on("focus", (_e, cx) => { this.renameFocused = true; cx.notify(); });
     this.renameInput.on("blur", (_e, cx) => { this.renameFocused = false; cx.notify(); });
@@ -603,6 +615,13 @@ export default class Settings extends View {
       );
   }
 
+  // viiv: 写 agent 编排配置到 settings.json
+  saveAgent(role, key, value, cx) {
+    const cur = { ...(settings().agents ?? {}) };
+    cur[role] = { ...(cur[role] ?? {}), [key]: value };
+    this.change((q) => { q.agents = cur; }, cx);
+  }
+
   // Orz=3: 选一张图当整窗壁纸，写进 settings.json 的 wallpaper，并立即重载布局。
   async pickWallpaper(cx) {
     let paths = null;
@@ -682,6 +701,24 @@ export default class Settings extends View {
     return v_flex()
       .w_full()
       .gap(26)
+      .child(this.group(t, "Agent 编排", [
+        ...[
+          ["planner", "规划者", "拆任务、定方案（一般 codex）。"],
+          ["executor", "执行者", "按计划干活、自己验收（一般 omp）。"],
+          ["reviewer", "评审者", "检查结果、决定是否返工（一般 codex）。"],
+        ].map(([role, title, desc]) =>
+          this.row(
+            t,
+            title,
+            desc,
+            h_flex()
+              .gap(6)
+              .items_center()
+              .child(Input.new(this.agentInputs[role].program).w(110).h(28).px(8).rounded(6).border_1().border_color(t.input).bg(t.background).text_size(12).text_color(t.foreground))
+              .child(Input.new(this.agentInputs[role].model).w(190).h(28).px(8).rounded(6).border_1().border_color(t.input).bg(t.background).text_size(12).text_color(t.foreground)),
+          ),
+        ),
+      ], "程序 + 模型，写进 settings.json；oc 启动 agent 时按这里给的模型走。"))
       .child(this.group(t, "壁纸", [
         this.row(
           t,

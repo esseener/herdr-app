@@ -436,6 +436,9 @@ pub struct Person {
     /// viiv: 光标是否闪烁。
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cursor_blink: Option<bool>,
+    /// viiv: agent 编排配置（planner/executor/reviewer 的程序与模型）。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub agents: Option<serde_json::Value>,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub colors: BTreeMap<String, String>,
     #[serde(skip_serializing_if = "serde_json::Value::is_null")]
@@ -507,6 +510,7 @@ impl Default for Person {
             wallpaper: None,
             cursor_style: None,
             cursor_blink: None,
+            agents: None,
             colors: BTreeMap::new(),
             layouts: serde_json::Value::Null,
         }
@@ -546,6 +550,8 @@ pub struct Settings {
     pub cursor_style: Option<String>,
     /// viiv: 光标是否闪烁。
     pub cursor_blink: Option<bool>,
+    /// viiv: agent 编排配置。
+    pub agents: serde_json::Value,
     /// Whether the window is dark now (the person's `appearance`, else the system's).
     pub dark: bool,
     /// Any theme color by name (see `theme()` in herdr.d.ts), `#rrggbb` or `#rrggbbaa`.
@@ -607,6 +613,7 @@ impl Default for Settings {
             wallpaper: None,
             cursor_style: None,
             cursor_blink: None,
+            agents: serde_json::Value::Null,
             dark: true,
             colors: BTreeMap::new(),
             pane_scrollbars: true,
@@ -656,6 +663,7 @@ impl Settings {
             wallpaper: person.wallpaper.clone(),
             cursor_style: person.cursor_style.clone(),
             cursor_blink: person.cursor_blink,
+            agents: person.agents.clone().unwrap_or(serde_json::Value::Null),
             dark,
             colors,
             pane_scrollbars: person.pane_scrollbars,
