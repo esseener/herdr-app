@@ -681,7 +681,7 @@ export default class Settings extends View {
       .cursor_pointer()
       .hover((s) => s.bg(t.hover))
       .on_click(() =>
-        openOverlay({ mod: "agent-picker", kind: "popup", width: 320, props: { role, kind, models } }),
+        openOverlay({ mod: "agent-picker", kind: "popup", at: "pointer", width: 240, props: { role, kind, models } }),
       )
       .child(div().text_size(12.5).text_color(value ? t.foreground : t.muted).child(value || placeholder));
   }
