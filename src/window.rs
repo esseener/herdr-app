@@ -3972,7 +3972,27 @@ impl AppWindow {
                 }
                 return;
             }
-            // Orz=3: 壁纸选择走 Rust 的文件对话框 —— 设置页的 JS 环境里
+            // viiv: 写一个角色的程序或模型（agent-picker 用）
+            "app.set_agent" => {
+                let role = Self::owned(a, "role");
+                let kind = Self::owned(a, "kind");
+                let value = Self::owned(a, "value");
+                if let (Some(role), Some(kind), Some(value)) = (role, kind, value) {
+                    if let Ok(mut person) = crate::settings::load_person() {
+                        let mut agents = person.agents.clone().unwrap_or_else(|| serde_json::json!({}));
+                        if let Some(obj) = agents.as_object_mut() {
+                            let entry = obj.entry(role).or_insert_with(|| serde_json::json!({}));
+                            if let Some(ro) = entry.as_object_mut() {
+                                ro.insert(kind, serde_json::Value::String(value));
+                            }
+                        }
+                        person.agents = Some(agents);
+                        let _ = crate::settings::write_person(&person);
+                    }
+                }
+                return;
+            }
+            // viiv: 壁纸选择走 Rust 的文件对话框 —— 设置页的 JS 环境里
             // pickFiles 拿不到窗口，点了没反应。
             "app.wallpaper" => {
                 let picked = cx.prompt_for_paths(gpui::PathPromptOptions {

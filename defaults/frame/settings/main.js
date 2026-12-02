@@ -2,7 +2,7 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, Scrollbar, InputState, Input, Popup } from "gpui-base";
-import { hc, exec, run, theme, themes, fonts, updates, telemetry, settings, layout, layoutOptions, unavailableLayoutOptions, layouts, shared, appHome, readTextFile, writeTextFile, playSound, props, closeOverlay, notify, window, pickFiles } from "herdr";
+import { hc, exec, run, theme, themes, fonts, updates, telemetry, settings, layout, layoutOptions, unavailableLayoutOptions, layouts, shared, appHome, readTextFile, writeTextFile, playSound, props, closeOverlay, openOverlay, notify, window, pickFiles } from "herdr";
 
 const I = (name) => `frame/settings/${name}.svg`;
 
@@ -655,30 +655,28 @@ export default class Settings extends View {
     return list;
   }
 
-  // viiv: 程序/模型下拉
+  // viiv: 程序/模型下拉（用 herdr 的 overlay 系统，Popup 里点击不触发）
   agentPicker(t, role, kind, cx) {
     const cur = (settings().agents ?? {})[role] ?? {};
     const value = kind === "program" ? (cur.program ?? "") : (cur.model ?? "");
-    const key = `${role}-${kind}`;
-    const open = this.agentPicking === key;
+    const prog = cur.program || "codex";
+    const models = kind === "program" ? AGENT_PROGRAMS : ((settings().agent_models ?? {})[prog] ?? AGENT_MODELS[prog] ?? []);
     const placeholder = kind === "program" ? "选择程序" : "选择模型";
-    const trigger = div()
-      .id(`st-ag-${key}`)
+    return div()
+      .id(`st-ag-${role}-${kind}`)
       .min_w(kind === "program" ? 120 : 190)
       .px(10)
       .py(5)
       .rounded(7)
       .border_1()
-      .border_color(open ? t.accent : t.border)
+      .border_color(t.border)
       .bg(t.raised)
       .cursor_pointer()
       .hover((s) => s.bg(t.hover))
-      .on_click((_e, cx) => {
-        this.agentPicking = open ? null : key;
-        cx.notify();
-      })
+      .on_click(() =>
+        openOverlay({ mod: "agent-picker", kind: "popup", width: 320, props: { role, kind, models } }),
+      )
       .child(div().text_size(12.5).text_color(value ? t.foreground : t.muted).child(value || placeholder));
-    return Popup.new(`st-ag-pop-${key}`, trigger).when(open, (el) => el.content(this.agentList(t, role, kind, cx)));
   }
 
   agentList(t, role, kind, cx) {
