@@ -19,6 +19,7 @@ const LOOKS = { main: "Orz=3", terminals: "终端", win98: "Orz=3 98" };
 
 // viiv: Agent 编排可选项（程序 → 它支持的模型）
 const AGENT_PROGRAMS = ["codex", "omp", "claude", "gemini", "cursor", "qwen", "crush"];
+const AGENT_THINKING = ["none", "minimal", "low", "medium", "high", "xhigh", "max", "auto"];
 const AGENT_MODELS = {
   codex: ["gpt-5.2", "gpt-5.1-codex", "gpt-5-codex-mini", "o3", "o4-mini", "gpt-4.1"],
   omp: ["claude-sonnet-4", "claude-opus-4", "gpt-5.2", "gemini-2.5-pro", "qwen3-coder", "deepseek-v3"],
@@ -658,13 +659,19 @@ export default class Settings extends View {
   // viiv: 程序/模型下拉（用 herdr 的 overlay 系统，Popup 里点击不触发）
   agentPicker(t, role, kind, cx) {
     const cur = (settings().agents ?? {})[role] ?? {};
-    const value = kind === "program" ? (cur.program ?? "") : (cur.model ?? "");
+    const value =
+      kind === "program" ? (cur.program ?? "") : kind === "thinking" ? (cur.thinking ?? "") : (cur.model ?? "");
     const prog = cur.program || "codex";
-    const models = kind === "program" ? AGENT_PROGRAMS : ((settings().agent_models ?? {})[prog] ?? AGENT_MODELS[prog] ?? []);
-    const placeholder = kind === "program" ? "选择程序" : "选择模型";
+    const models =
+      kind === "program"
+        ? AGENT_PROGRAMS
+        : kind === "thinking"
+          ? AGENT_THINKING
+          : ((settings().agent_models ?? {})[prog] ?? AGENT_MODELS[prog] ?? []);
+    const placeholder = kind === "program" ? "程序" : kind === "thinking" ? "思考" : "模型";
     return div()
       .id(`st-ag-${role}-${kind}`)
-      .min_w(kind === "program" ? 120 : 190)
+      .min_w(kind === "program" ? 110 : kind === "thinking" ? 90 : 190)
       .px(10)
       .py(5)
       .rounded(7)
@@ -822,7 +829,8 @@ export default class Settings extends View {
               .gap(6)
               .items_center()
               .child(this.agentPicker(t, role, "program", cx))
-              .child(this.agentPicker(t, role, "model", cx)),
+              .child(this.agentPicker(t, role, "model", cx))
+              .child(this.agentPicker(t, role, "thinking", cx)),
           ),
         ),
       ], "程序 + 模型，写进 settings.json；oc 启动 agent 时按这里给的模型走。"))
