@@ -2774,7 +2774,15 @@ fn paint_grid(bounds: Bounds<Pixels>, grid: &Rc<RefCell<Grid>>, focused: bool, f
         let w = cell.width * if wide { 2.0 } else { 1.0 };
         let color = hsla(cur.color);
         let p = at(x, y);
-        match (focused, cur.shape) {
+        let shape = crate::settings::cursor_style()
+            .and_then(|s| match s.as_str() {
+                "bar" => Some(CursorShape::Bar),
+                "underline" => Some(CursorShape::Underline),
+                "block" => Some(CursorShape::Block),
+                _ => None,
+            })
+            .unwrap_or(cur.shape);
+        match (focused, shape) {
             (true, CursorShape::Block) => {
                 window.paint_quad(fill(snap_box(Bounds::new(p, size(w, cell.height))), color));
                 if let Some(c) = frame.rows.get(y).and_then(|r| r.get(x)).filter(|c| !c.text.is_empty()) {

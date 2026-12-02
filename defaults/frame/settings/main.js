@@ -694,6 +694,24 @@ export default class Settings extends View {
             .when(Boolean(s.wallpaper), (el) => el.child(this.button(t, "st-wallpaper-clear", "清除", () => this.change((q) => { delete q.wallpaper; }, cx)))),
         ),
       ], "换图后立即生效；图片放 ~/.config/herdr-app/backgrounds/ 下，或选任意位置的图片。"))
+      .child(this.group(t, "光标", [
+        this.row(
+          t,
+          "形状",
+          "终端光标长什么样（参考 Windows Terminal / Ghostty 的叫法）。",
+          h_flex()
+            .gap(6)
+            .child(this.button(t, "st-cursor-block", s.cursor_style === "bar" || s.cursor_style === "underline" ? "方块" : "方块 ✓", () => this.change((q) => { q.cursor_style = "block"; }, cx)))
+            .child(this.button(t, "st-cursor-bar", s.cursor_style === "bar" ? "竖线 ✓" : "竖线", () => this.change((q) => { q.cursor_style = "bar"; }, cx)))
+            .child(this.button(t, "st-cursor-underline", s.cursor_style === "underline" ? "下划线 ✓" : "下划线", () => this.change((q) => { q.cursor_style = "underline"; }, cx))),
+        ),
+        this.row(
+          t,
+          "闪烁",
+          "光标是否一闪一闪。",
+          this.button(t, "st-cursor-blink", s.cursor_blink === false ? "关" : "开", () => this.change((q) => { q.cursor_blink = !(s.cursor_blink !== false); }, cx)),
+        ),
+      ], "改完立即生效，不用重启。"))
       .child(this.layoutPicker(t, cx))
       .child(this.group(t, "主题", [
         this.row(t, "外观", "亮色或暗色，或跟随系统。", this.appearancePicker(t, cx)),

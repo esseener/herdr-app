@@ -430,6 +430,12 @@ pub struct Person {
     /// viiv: 窗口背景壁纸图片，相对 ~/.config/herdr-app 或绝对路径。
     #[serde(skip_serializing_if = "Option::is_none")]
     pub wallpaper: Option<String>,
+    /// viiv: 光标形状覆盖：block / bar / underline，None = 跟程序走。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor_style: Option<String>,
+    /// viiv: 光标是否闪烁。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cursor_blink: Option<bool>,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub colors: BTreeMap<String, String>,
     #[serde(skip_serializing_if = "serde_json::Value::is_null")]
@@ -499,6 +505,8 @@ impl Default for Person {
             appearance: Appearance::System,
             theme: None,
             wallpaper: None,
+            cursor_style: None,
+            cursor_blink: None,
             colors: BTreeMap::new(),
             layouts: serde_json::Value::Null,
         }
@@ -534,6 +542,10 @@ pub struct Settings {
     pub theme_dark: String,
     /// viiv: 窗口背景壁纸路径（相对 ~/.config/herdr-app 或绝对）。
     pub wallpaper: Option<String>,
+    /// viiv: 光标形状覆盖：block / bar / underline，None = 跟程序走。
+    pub cursor_style: Option<String>,
+    /// viiv: 光标是否闪烁。
+    pub cursor_blink: Option<bool>,
     /// Whether the window is dark now (the person's `appearance`, else the system's).
     pub dark: bool,
     /// Any theme color by name (see `theme()` in herdr.d.ts), `#rrggbb` or `#rrggbbaa`.
@@ -593,6 +605,8 @@ impl Default for Settings {
             theme_light: DEFAULT_LIGHT.into(),
             theme_dark: DEFAULT_DARK.into(),
             wallpaper: None,
+            cursor_style: None,
+            cursor_blink: None,
             dark: true,
             colors: BTreeMap::new(),
             pane_scrollbars: true,
@@ -640,6 +654,8 @@ impl Settings {
             theme_light,
             theme_dark,
             wallpaper: person.wallpaper.clone(),
+            cursor_style: person.cursor_style.clone(),
+            cursor_blink: person.cursor_blink,
             dark,
             colors,
             pane_scrollbars: person.pane_scrollbars,
@@ -988,6 +1004,16 @@ pub fn zoom() -> f32 {
 /// A designed size in px, at the current zoom.
 pub fn z(v: f32) -> Pixels {
     px(v * zoom())
+}
+
+/// viiv: 光标形状覆盖（block / bar / underline）。
+pub fn cursor_style() -> Option<String> {
+    load_person().ok().and_then(|p| p.cursor_style)
+}
+
+/// viiv: 光标是否闪烁，默认开。
+pub fn cursor_blink() -> bool {
+    load_person().ok().and_then(|p| p.cursor_blink).unwrap_or(true)
 }
 
 pub fn font_size() -> f32 {
