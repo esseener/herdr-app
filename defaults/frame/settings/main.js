@@ -176,7 +176,7 @@ export default class Settings extends View {
   }
 
   card(t, rows) {
-    return this.rows(t, rows).rounded(11).border_1().border_color(t.border).bg(t.surface);
+    return this.rows(t, rows).rounded(11).border_1().border_color("#ffffff1a").bg("#000000b8");
   }
 
   group(t, title, rows, caption) {
@@ -482,7 +482,7 @@ export default class Settings extends View {
       .children(
         // A theme named like a layout (themes/win98.json) is that layout's own.
         themes()
-          .filter((x) => Boolean(x.light) === light && (x.name === shared("layout") || !layouts().includes(x.name)))
+          .filter((x) => Boolean(x.light) === light && (x.name === shared("layout") || !layouts().includes(x.name)) && (x.name === "pureblack" || x.name === current))
           .map(({ name, colors: c }) => {
           const on = name === current;
           const label = name.replace(/[-_]+/g, " ").replace(/(^|\s)\p{L}/gu, (initial) => initial.toUpperCase());
