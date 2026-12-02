@@ -6,23 +6,26 @@
     16,
     18
   ],
-  "theme": "graphite",
+  "theme": "viiv-black",
   "font_size": 15,
   "colors": {
-    "background": "#131619",
-    "surface": "#17191c",
-    "raised": "#202225",
-    "hover": "#ffffff0d",
-    "border": "#25282c",
+    "background": "#0a0a0c",
+    "canvas": "#0a0a0c",
+    "surface": "#0a0a0c",
+    "raised": "#0a0a0c",
+    "hover": "#ffffff12",
+    "border": "#ffffff14",
     "accent": "#3b82f6",
-    "foreground": "#e8e9eb",
-    "terminal_foreground": "#e6e7e9",
-    "muted": "#a9adb3",
+    "foreground": "#f2f3f5",
+    "terminal_foreground": "#e8e9eb",
+    "muted": "#b8bcc2",
     "dim": "#8b8f95",
-    "selection": "#264f78",
-    "canvas": "#00000000"
+    "selection": "#264f78"
   },
-  "background": "canvas",
+  "background": {
+    "image": "backgrounds/wallpaper.jpg",
+    "fit": "cover"
+  },
   "padding": [
     6,
     6
@@ -52,7 +55,7 @@
             },
             "height": 38
           },
-          "background": "canvas",
+          "background": "#00000000",
           "border": {
             "width": 1,
             "color": "#24272b"
@@ -68,5 +71,5 @@
       }
     }
   ],
-  "terminal_opacity": 0.35
+  "terminal_opacity": 0.55
 }

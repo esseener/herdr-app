@@ -1212,15 +1212,15 @@ impl AppWindow {
         } else {
             fill_ids(&mut chrome, &mut self.model);
         }
-        // viiv: settings 里有壁纸就覆盖根节点背景 —— 布局的 image 让位给
-        // settings.wallpaper，这样换图只改一处。
-        if let Some(w) = crate::settings::get().wallpaper.clone() {
-            chrome.background = Some(crate::layout::Background::Image {
+        self.file_chrome = chrome.clone();
+        // viiv: project_options 以 file_chrome 为底重建树，壁纸也要写进它，
+        // 否则投影出来又被换回纯色背景。
+        if let Some(w) = crate::settings::load_person().ok().and_then(|p| p.wallpaper) {
+            self.file_chrome.background = Some(crate::layout::Background::Image {
                 image: w,
                 fit: crate::layout::Fit::Cover,
             });
         }
-        self.file_chrome = chrome.clone();
         let mut state = read_state(name);
         if self.layout_file_ok {
             // Clicks on fields the file changed since (an edit while the app
@@ -1229,6 +1229,15 @@ impl AppWindow {
         }
         self.picked_theme = state.theme.clone();
         state.apply(&mut chrome);
+        // viiv: settings 里有壁纸就覆盖根节点背景 —— 布局的 image 让位给
+        // settings.wallpaper，这样换图只改一处。放在 state.apply 之后，
+        // 否则保存的布局状态会把背景改回去。
+        if let Some(w) = crate::settings::load_person().ok().and_then(|p| p.wallpaper) {
+            chrome.background = Some(crate::layout::Background::Image {
+                image: w,
+                fit: crate::layout::Fit::Cover,
+            });
+        }
         *self.chrome_mut() = chrome;
         self.refresh_option_projection();
         self.written_state.clear();

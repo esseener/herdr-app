@@ -4,7 +4,8 @@ import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { spaces, panes, run, theme, home, openOverlay, window as win } from "herdr";
 
-const C = {
+// viiv: 颜色全部从主题取，不再硬编码 —— 这样 ui_opacity 和换肤都对标签栏生效。
+let C = {
   tray: "#1d1f22",
   // The shown tab stands out; a hovered one only hints, so the two never look alike.
   tab: "#34373c",
@@ -15,6 +16,19 @@ const C = {
   text: "#e8e9eb",
   dim: "#8b8f95",
 };
+
+function fromTheme(t) {
+  return {
+    tray: t.canvas,
+    tab: t.raised,
+    tabEdge: t.border,
+    hover: t.hover,
+    edge: t.border,
+    chip: t.surface,
+    text: t.foreground,
+    dim: t.dim,
+  };
+}
 
 function folder(cwd) {
   if (!cwd) return "";
@@ -94,6 +108,7 @@ function iconButton(id, icon, onClick) {
 export default class TerminalsBar extends View {
   render() {
     const t = theme();
+    C = fromTheme(t);
     const space = spaces().find((p) => p.active);
     if (!space) return div();
     const all = panes();
