@@ -605,7 +605,7 @@ export default class Settings extends View {
       .rounded(8)
       .border_1()
       .border_color("#ffffff26")
-      .bg("#000000bf")
+      .bg("#000000d9")
       .shadow_lg()
       // Let the child's native scroll run before stopping the page's wheel event.
       .on_scroll_wheel((_e, cx) => cx.stop_propagation())
@@ -684,7 +684,7 @@ export default class Settings extends View {
       .rounded(8)
       .border_1()
       .border_color("#ffffff26")
-      .bg("#000000bf")
+      .bg("#000000d9")
       .shadow_lg()
       .p(4)
       .children(opts.map((o, i) => item(`st-ag-${role}-${kind}-${i}`, o)));
